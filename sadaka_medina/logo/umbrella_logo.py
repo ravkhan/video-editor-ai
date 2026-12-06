@@ -97,7 +97,7 @@ def main(out):
     # Vertical lockup 1200x1500
     W, H = 1200, 1500
     word, _ = text_path(RUQAA, "صدقة", 210, 600, 1060)
-    lat, _ = text_path(INTER_SB, "SADAKA NABAWI", 46, 600, 1190, tracking=0.32)
+    lat, _ = text_path(INTER_SB, "SADAKA AL-MADINA", 46, 600, 1190, tracking=0.32)
     ar, _ = text_path(AMIRI, "المدينة المنورة", 44, 600, 1290)
     for name, bgc, txt, sub in (("umbrella_vertical", GREEN_DEEP, "url(#gold)", GOLD_LIGHT),
                                 ("umbrella_vertical_light", CREAM, GREEN, GOLD_DARK)):
@@ -112,7 +112,7 @@ def main(out):
     W, H = 1800, 700
     word, _ = text_path(RUQAA, "صدقة", 230, 760, 400, anchor="start")
     # right-to-left word anchored by its left edge for the lockup
-    lat, _ = text_path(INTER_SB, "SADAKA NABAWI", 50, 768, 520, tracking=0.32, anchor="start")
+    lat, _ = text_path(INTER_SB, "SADAKA AL-MADINA", 50, 768, 520, tracking=0.32, anchor="start")
     ar, _ = text_path(AMIRI, "المدينة المنورة", 46, 768, 610, anchor="start")
     body = ('<rect width="1800" height="700" fill="url(#bg)"/>'
             + place(375, 370, 0.86)
