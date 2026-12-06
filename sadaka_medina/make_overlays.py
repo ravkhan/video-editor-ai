@@ -10,16 +10,19 @@ GOLD = (226, 186, 98)
 GOLD_LIGHT = (245, 214, 140)
 GREEN = (12, 58, 44)
 WHITE = (255, 255, 255)
+CREAM = (246, 241, 231)
+INK = (11, 61, 44)        # dark green text, as in the logo
+GOLD_DEEP = (166, 120, 46)
 
 INTER_XB = "/usr/share/fonts/opentype/inter/Inter-ExtraBold.otf"
 INTER_SB = "/usr/share/fonts/opentype/inter/Inter-SemiBold.otf"
 INTER_MD = "/usr/share/fonts/opentype/inter/Inter-Medium.otf"
 ARABIC = "/usr/share/fonts/truetype/freefont/FreeSerifBold.ttf"
-LOGO = Path(__file__).resolve().parent / "logo" / "export" / "final_avatar.png"
+LOGO = Path(__file__).resolve().parent / "logo" / "export" / "cream_a_t3.png"
 
 
 def round_logo(d):
-    """The round photo logo (variant 8) as a d×d RGBA disc with a soft shadow margin."""
+    """The round light calligraphy logo (umbrella, «на святых землях») as a d×d RGBA disc with a soft shadow margin."""
     m = 40
     im = Image.open(LOGO).convert("RGBA").resize((d, d), Image.LANCZOS)
     mask = Image.new("L", (d * 4, d * 4), 0)
@@ -27,7 +30,7 @@ def round_logo(d):
     im.putalpha(mask.resize((d, d), Image.LANCZOS))
     out = Image.new("RGBA", (d + 2 * m, d + 2 * m), (0, 0, 0, 0))
     sh = Image.new("RGBA", out.size, (0, 0, 0, 0))
-    ImageDraw.Draw(sh).ellipse((m, m + 10, m + d, m + d + 10), fill=(0, 0, 0, 150))
+    ImageDraw.Draw(sh).ellipse((m, m + 10, m + d, m + d + 10), fill=(0, 0, 0, 90))
     out.alpha_composite(sh.filter(ImageFilter.GaussianBlur(14)))
     out.alpha_composite(im, (m, m))
     return out
@@ -62,7 +65,7 @@ def ornament(draw, cx, y, half=170, color=GOLD):
 
 
 def subtitle(lines, accent=None, kicker=None):
-    """Lower-third caption: dark green rounded plate, gold kicker, white text, accent words in gold."""
+    """Lower-third caption: cream rounded plate with gold border, gold kicker, dark green text, accents in gold."""
     img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
     f = font(INTER_XB, 62)
@@ -78,13 +81,13 @@ def subtitle(lines, accent=None, kicker=None):
     y0 = y1 - box_h
 
     sh = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    ImageDraw.Draw(sh).rounded_rectangle([x0, y0 + 10, x0 + box_w, y1 + 10], 34, fill=(0, 0, 0, 150))
+    ImageDraw.Draw(sh).rounded_rectangle([x0, y0 + 10, x0 + box_w, y1 + 10], 34, fill=(0, 0, 0, 90))
     img.alpha_composite(sh.filter(ImageFilter.GaussianBlur(18)))
-    d.rounded_rectangle([x0, y0, x0 + box_w, y1], 34, fill=GREEN + (222,), outline=GOLD + (255,), width=3)
+    d.rounded_rectangle([x0, y0, x0 + box_w, y1], 34, fill=CREAM + (242,), outline=GOLD + (255,), width=4)
 
     y = y0 + pad_y
     if kicker:
-        d.text((W // 2, y + 18), kicker.upper(), font=fk, fill=GOLD, anchor="mm")
+        d.text((W // 2, y + 18), kicker.upper(), font=fk, fill=GOLD_DEEP, anchor="mm")
         y += kick_h
     accent = accent or []
     for l in lines:
@@ -93,27 +96,33 @@ def subtitle(lines, accent=None, kicker=None):
         x = (W - f.getlength(l)) / 2
         for i, wd in enumerate(words):
             piece = wd + (" " if i < len(words) - 1 else "")
-            col = GOLD_LIGHT if wd.strip(".,!—«»") in accent else WHITE
+            col = GOLD_DEEP if wd.strip(".,!—«»") in accent else INK
             d.text((x, y + line_h // 2), piece, font=f, fill=col, anchor="lm")
             x += f.getlength(piece)
         y += line_h
     return img
 
 
-def title_card():
-    img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    # soft top gradient for readability
+def light_wash(top_alpha=235, until=1150):
+    """Cream gradient from the top of the frame, so dark green text reads over the video."""
     grad = Image.new("L", (1, H))
     for yy in range(H):
-        a = int(max(0, 170 - yy * 0.17)) if yy < 1000 else 0
-        grad.putpixel((0, yy), a)
-    img.alpha_composite(Image.merge("RGBA", [Image.new("L", (W, H), 0)] * 3 + [grad.resize((W, H))]))
+        grad.putpixel((0, yy), int(top_alpha * max(0.0, 1 - yy / until) ** 0.8))
+    return Image.merge("RGBA", [Image.new("L", (W, H), c) for c in CREAM] + [grad.resize((W, H))])
+
+
+def title_card():
+    img = light_wash()
     d = ImageDraw.Draw(img)
-    paste_center(img, round_logo(300), W // 2, 300)
-    ornament(d, W // 2, 490)
-    shadowed_text(img, (W // 2, 575), "САДАКА", font(INTER_XB, 128), WHITE)
-    shadowed_text(img, (W // 2, 705), "В МЕДИНЕ", font(INTER_XB, 128), GOLD_LIGHT)
-    shadowed_text(img, (W // 2, 815), "у Мечети Пророка (с.а.с.)", font(INTER_SB, 46), WHITE)
+    sh = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    ImageDraw.Draw(sh).rounded_rectangle([70, 568, W - 70, 942], 40, fill=(0, 0, 0, 70))
+    img.alpha_composite(sh.filter(ImageFilter.GaussianBlur(18)))
+    d.rounded_rectangle([70, 560, W - 70, 932], 40, fill=CREAM + (238,), outline=GOLD + (255,), width=4)
+    paste_center(img, round_logo(360), W // 2, 330)
+    d.text((W // 2, 640), "ВАША САДАКА", font=font(INTER_XB, 112), fill=INK, anchor="mm")
+    d.text((W // 2, 748), "НА СВЯТЫХ ЗЕМЛЯХ", font=font(INTER_SB, 54), fill=GOLD_DEEP, anchor="mm")
+    ornament(d, W // 2, 822, half=150, color=GOLD)
+    d.text((W // 2, 885), "Медина · Мекка", font=font(INTER_SB, 44), fill=INK, anchor="mm")
     return img
 
 
@@ -121,24 +130,24 @@ def brand_tag():
     img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
     f = font(INTER_SB, 30)
-    s = "САДАКА В МЕДИНЕ"
+    s = "ВАША САДАКА"
     tw = text_w(d, s, f)
     x0, y0 = 54, 96
-    d.rounded_rectangle([x0, y0, x0 + tw + 100, y0 + 62], 31, fill=GREEN + (200,), outline=GOLD + (230,), width=2)
+    d.rounded_rectangle([x0, y0, x0 + tw + 100, y0 + 62], 31, fill=CREAM + (235,), outline=GOLD + (255,), width=2)
     lg = round_logo(56)
     img.alpha_composite(lg, (x0 + 6 - 40, y0 + 3 - 40))
-    d.text((x0 + 78, y0 + 31), s, font=f, fill=WHITE, anchor="lm")
+    d.text((x0 + 78, y0 + 31), s, font=f, fill=INK, anchor="lm")
     return img
 
 
 def end_card(cta):
-    img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    img = Image.new("RGBA", (W, H), CREAM + (228,))
     d = ImageDraw.Draw(img)
-    paste_center(img, round_logo(280), W // 2, 290)
-    ornament(d, W // 2, 465)
-    y = 560
+    paste_center(img, round_logo(330), W // 2, 330)
+    ornament(d, W // 2, 530)
+    y = 630
     for l in cta["headline"]:
-        shadowed_text(img, (W // 2, y), l, font(INTER_XB, 84), WHITE)
+        d.text((W // 2, y), l, font=font(INTER_XB, 84), fill=INK, anchor="mm")
         y += 100
     y += 40
     fb = font(INTER_SB, 46)
@@ -146,21 +155,20 @@ def end_card(cta):
     for item in cta["bullets"]:
         x = (W - block_w) // 2 + 28
         d.polygon([(x - 44, y), (x - 32, y + 12), (x - 44, y + 24), (x - 56, y + 12)], fill=GOLD)
-        shadowed_text(img, (x, y + 12), item, fb, WHITE, anchor="lm", blur=6)
+        d.text((x, y + 12), item, font=fb, fill=INK, anchor="lm")
         y += 78
-    # button
     y += 60
     fbtn = font(INTER_XB, 50)
     bw = text_w(d, cta["button"], fbtn) + 120
     bx = (W - bw) // 2
     sh = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    ImageDraw.Draw(sh).rounded_rectangle([bx, y + 12, bx + bw, y + 122], 55, fill=(0, 0, 0, 160))
+    ImageDraw.Draw(sh).rounded_rectangle([bx, y + 10, bx + bw, y + 120], 55, fill=(0, 0, 0, 90))
     img.alpha_composite(sh.filter(ImageFilter.GaussianBlur(16)))
-    d.rounded_rectangle([bx, y, bx + bw, y + 110], 55, fill=GOLD)
-    d.text((W // 2, y + 55), cta["button"], font=fbtn, fill=GREEN, anchor="mm")
+    d.rounded_rectangle([bx, y, bx + bw, y + 110], 55, fill=INK, outline=GOLD, width=3)
+    d.text((W // 2, y + 55), cta["button"], font=fbtn, fill=CREAM, anchor="mm")
     if cta.get("contact"):
-        shadowed_text(img, (W // 2, y + 190), cta["contact"], font(INTER_SB, 48), GOLD_LIGHT)
-    shadowed_text(img, (W // 2, H - 230), cta["footer"], font(INTER_MD, 36), (235, 235, 235))
+        d.text((W // 2, y + 190), cta["contact"], font=font(INTER_XB, 52), fill=GOLD_DEEP, anchor="mm")
+    d.text((W // 2, H - 230), cta["footer"], font=font(INTER_MD, 38), fill=INK, anchor="mm")
     return img
 
 

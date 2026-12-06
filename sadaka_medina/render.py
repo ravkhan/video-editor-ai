@@ -17,13 +17,12 @@ def run(cmd):
 
 
 def grade(d, zoom=0.05):
-    # slow push-in, warm cinematic grade, soft vignette
+    # slow push-in, bright warm grade to match the light logo
     return (
         f"scale=w='{W}*(1+{zoom}*t/{d})':h=-2:eval=frame:flags=bicubic,"
         f"crop={W}:{H},setsar=1,fps=30,"
-        "eq=contrast=1.07:saturation=1.15:gamma=0.97,"
-        "colorbalance=rs=0.03:gs=0.01:bs=-0.04:rh=0.02:bh=-0.03,"
-        "vignette=angle=PI/5"
+        "eq=contrast=1.02:brightness=0.03:saturation=1.08:gamma=1.10,"
+        "colorbalance=rs=0.02:gs=0.01:bs=-0.03:rm=0.02:bm=-0.02:rh=0.02:bh=-0.02"
     )
 
 
@@ -43,11 +42,10 @@ def render_segment(i, seg, src_dir, ov, work, fps):
     if kind == "title":
         overlay = ov / "title.png"
     elif kind == "end":
-        # blurred, darkened background for the end card
+        # blurred, brightened background for the light end card
         fc = (
             f"[0:v]scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},setsar=1,fps=30,"
-            "gblur=sigma=28,eq=brightness=-0.18:saturation=0.9,"
-            "colorbalance=rs=-0.04:gs=0.03:bs=-0.02,vignette=angle=PI/4[v0];"
+            "gblur=sigma=28,eq=brightness=0.06:saturation=0.8[v0];"
         )
         overlay = ov / "end.png"
     elif seg.get("caption"):
