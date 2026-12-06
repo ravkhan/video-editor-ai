@@ -135,6 +135,12 @@ def main(out):
             + emblem(S / 2 - 300 * 0.98, 150, 0.98))
     (out / "logo_icon.svg").write_text(svg(S, S, body), encoding="utf-8")
 
+    # 3b. Instagram avatar: full-bleed square (Instagram crops to a circle), emblem enlarged for small sizes
+    body = (f'<rect width="{S}" height="{S}" fill="url(#bg)"/>'
+            f'<circle cx="{S / 2}" cy="{S / 2}" r="{S / 2 - 26}" fill="none" stroke="url(#gold)" stroke-width="7"/>'
+            + emblem(S / 2 - 300 * 0.97, 162, 0.97))
+    (out / "logo_avatar.svg").write_text(svg(S, S, body, bg=GREEN_DEEP), encoding="utf-8")
+
     # 4. Horizontal lockup (website header, video watermark, banners)
     W, H = 1800, 700
     s = 0.72
