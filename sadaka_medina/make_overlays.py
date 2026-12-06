@@ -1,0 +1,160 @@
+"""Render transparent 1080x1920 PNG overlays (titles, subtitles, end card) for the Sadaka Medina promo."""
+import json
+import sys
+from pathlib import Path
+
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
+
+W, H = 1080, 1920
+GOLD = (226, 186, 98)
+GOLD_LIGHT = (245, 214, 140)
+GREEN = (12, 58, 44)
+WHITE = (255, 255, 255)
+
+INTER_XB = "/usr/share/fonts/opentype/inter/Inter-ExtraBold.otf"
+INTER_SB = "/usr/share/fonts/opentype/inter/Inter-SemiBold.otf"
+INTER_MD = "/usr/share/fonts/opentype/inter/Inter-Medium.otf"
+ARABIC = "/usr/share/fonts/truetype/freefont/FreeSerifBold.ttf"
+
+
+def font(path, size):
+    return ImageFont.truetype(path, size, layout_engine=ImageFont.Layout.RAQM)
+
+
+def text_w(draw, s, f):
+    b = draw.textbbox((0, 0), s, font=f)
+    return b[2] - b[0]
+
+
+def shadowed_text(img, xy, s, f, fill, anchor="mm", blur=10, shadow=(0, 0, 0, 200), **kw):
+    sh = Image.new("RGBA", img.size, (0, 0, 0, 0))
+    ImageDraw.Draw(sh).text((xy[0] + 3, xy[1] + 4), s, font=f, fill=shadow, anchor=anchor, **kw)
+    sh = sh.filter(ImageFilter.GaussianBlur(blur))
+    img.alpha_composite(sh)
+    ImageDraw.Draw(img).text(xy, s, font=f, fill=fill, anchor=anchor, **kw)
+
+
+def ornament(draw, cx, y, half=170, color=GOLD):
+    draw.line([(cx - half, y), (cx - 22, y)], fill=color, width=3)
+    draw.line([(cx + 22, y), (cx + half, y)], fill=color, width=3)
+    d = 12
+    draw.polygon([(cx, y - d), (cx + d, y), (cx, y + d), (cx - d, y)], fill=color)
+
+
+def subtitle(lines, accent=None, kicker=None):
+    """Lower-third caption: dark green rounded plate, gold kicker, white text, accent words in gold."""
+    img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    f = font(INTER_XB, 62)
+    fk = font(INTER_SB, 34)
+    line_h = 80
+    pad_x, pad_y = 48, 40
+    max_w = max(text_w(d, l, f) for l in lines)
+    box_w = min(W - 80, max_w + pad_x * 2)
+    kick_h = 58 if kicker else 0
+    box_h = pad_y * 2 + line_h * len(lines) + kick_h - 6
+    x0 = (W - box_w) // 2
+    y1 = H - 330
+    y0 = y1 - box_h
+
+    sh = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    ImageDraw.Draw(sh).rounded_rectangle([x0, y0 + 10, x0 + box_w, y1 + 10], 34, fill=(0, 0, 0, 150))
+    img.alpha_composite(sh.filter(ImageFilter.GaussianBlur(18)))
+    d.rounded_rectangle([x0, y0, x0 + box_w, y1], 34, fill=GREEN + (222,), outline=GOLD + (255,), width=3)
+
+    y = y0 + pad_y
+    if kicker:
+        d.text((W // 2, y + 18), kicker.upper(), font=fk, fill=GOLD, anchor="mm")
+        y += kick_h
+    accent = accent or []
+    for l in lines:
+        # draw word by word so accent words can be gold
+        words = l.split(" ")
+        x = (W - f.getlength(l)) / 2
+        for i, wd in enumerate(words):
+            piece = wd + (" " if i < len(words) - 1 else "")
+            col = GOLD_LIGHT if wd.strip(".,!—«»") in accent else WHITE
+            d.text((x, y + line_h // 2), piece, font=f, fill=col, anchor="lm")
+            x += f.getlength(piece)
+        y += line_h
+    return img
+
+
+def title_card():
+    img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    # soft top gradient for readability
+    grad = Image.new("L", (1, H))
+    for yy in range(H):
+        a = int(max(0, 170 - yy * 0.17)) if yy < 1000 else 0
+        grad.putpixel((0, yy), a)
+    img.alpha_composite(Image.merge("RGBA", [Image.new("L", (W, H), 0)] * 3 + [grad.resize((W, H))]))
+    d = ImageDraw.Draw(img)
+    shadowed_text(img, (W // 2, 330), "صدقة", font(ARABIC, 170), GOLD, direction="rtl")
+    ornament(d, W // 2, 470)
+    shadowed_text(img, (W // 2, 575), "САДАКА", font(INTER_XB, 128), WHITE)
+    shadowed_text(img, (W // 2, 705), "МЕДИНЫ", font(INTER_XB, 128), GOLD_LIGHT)
+    shadowed_text(img, (W // 2, 815), "у Мечети Пророка (с.а.с.)", font(INTER_SB, 46), WHITE)
+    return img
+
+
+def brand_tag():
+    img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    f = font(INTER_SB, 30)
+    s = "САДАКА МЕДИНЫ"
+    tw = text_w(d, s, f)
+    x0, y0 = 54, 96
+    d.rounded_rectangle([x0, y0, x0 + tw + 76, y0 + 62], 31, fill=GREEN + (200,), outline=GOLD + (230,), width=2)
+    d.polygon([(x0 + 32, y0 + 19), (x0 + 44, y0 + 31), (x0 + 32, y0 + 43), (x0 + 20, y0 + 31)], fill=GOLD)
+    d.text((x0 + 58, y0 + 31), s, font=f, fill=WHITE, anchor="lm")
+    return img
+
+
+def end_card(cta):
+    img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    shadowed_text(img, (W // 2, 330), "صدقة", font(ARABIC, 140), GOLD, direction="rtl")
+    ornament(d, W // 2, 450)
+    y = 560
+    for l in cta["headline"]:
+        shadowed_text(img, (W // 2, y), l, font(INTER_XB, 84), WHITE)
+        y += 100
+    y += 40
+    fb = font(INTER_SB, 46)
+    block_w = max(text_w(d, it, fb) for it in cta["bullets"])
+    for item in cta["bullets"]:
+        x = (W - block_w) // 2 + 28
+        d.polygon([(x - 44, y), (x - 32, y + 12), (x - 44, y + 24), (x - 56, y + 12)], fill=GOLD)
+        shadowed_text(img, (x, y + 12), item, fb, WHITE, anchor="lm", blur=6)
+        y += 78
+    # button
+    y += 60
+    fbtn = font(INTER_XB, 50)
+    bw = text_w(d, cta["button"], fbtn) + 120
+    bx = (W - bw) // 2
+    sh = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    ImageDraw.Draw(sh).rounded_rectangle([bx, y + 12, bx + bw, y + 122], 55, fill=(0, 0, 0, 160))
+    img.alpha_composite(sh.filter(ImageFilter.GaussianBlur(16)))
+    d.rounded_rectangle([bx, y, bx + bw, y + 110], 55, fill=GOLD)
+    d.text((W // 2, y + 55), cta["button"], font=fbtn, fill=GREEN, anchor="mm")
+    if cta.get("contact"):
+        shadowed_text(img, (W // 2, y + 190), cta["contact"], font(INTER_SB, 48), GOLD_LIGHT)
+    shadowed_text(img, (W // 2, H - 230), cta["footer"], font(INTER_MD, 36), (235, 235, 235))
+    return img
+
+
+def main(cfg_path, out_dir):
+    cfg = json.loads(Path(cfg_path).read_text(encoding="utf-8"))
+    out = Path(out_dir)
+    out.mkdir(parents=True, exist_ok=True)
+    title_card().save(out / "title.png")
+    brand_tag().save(out / "brand.png")
+    end_card(cfg["cta"]).save(out / "end.png")
+    for i, seg in enumerate(cfg["segments"]):
+        if seg.get("caption"):
+            c = seg["caption"]
+            subtitle(c["lines"], c.get("accent"), c.get("kicker")).save(out / f"cap_{i:02d}.png")
+
+
+if __name__ == "__main__":
+    main(sys.argv[1], sys.argv[2])
