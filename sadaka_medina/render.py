@@ -2,7 +2,9 @@
 
 Usage: python3 render.py <src_dir> <work_dir> <out.mp4>
 """
+import hashlib
 import json
+from concurrent.futures import ThreadPoolExecutor
 import subprocess
 import sys
 from pathlib import Path
@@ -26,10 +28,29 @@ def grade(d, zoom=0.05):
     )
 
 
+def seg_key(i, seg, ov, work, fps):
+    """Fingerprint of everything a segment depends on, so unchanged segments are not re-encoded."""
+    h = hashlib.sha1(json.dumps([seg, fps, grade(seg["dur"])],
+                                sort_keys=True, ensure_ascii=False).encode())
+    h.update(Path(__file__).read_bytes())
+    own = {"title": "title.png", "end": "end.png"}.get(seg.get("kind"), f"cap_{i:02d}.png")
+    for f in (ov / own,
+              work / "clean" / f"seg_{i:02d}.mp4", work / "clean" / f"seg_{i:02d}.wav"):
+        if f.exists():
+            st = f.stat()
+            h.update(f"{f.name}:{st.st_size}:{st.st_mtime_ns}".encode() if f.suffix != ".png" else f.read_bytes())
+    return h.hexdigest()
+
+
 def render_segment(i, seg, src_dir, ov, work, fps):
     d = seg["dur"]
-    src = Path(src_dir) / f"{seg['src']}.MOV"
     out = work / f"seg_{i:02d}.mp4"
+    key_file = work / f"seg_{i:02d}.key"
+    key = seg_key(i, seg, ov, work, fps)
+    if out.exists() and key_file.exists() and key_file.read_text() == key:
+        print(f"seg {i:02d}: unchanged, reused", flush=True)
+        return out
+    src = Path(src_dir) / f"{seg['src']}.MOV"
     kind = seg.get("kind")
     clean_v = work / "clean" / f"seg_{i:02d}.mp4"   # face-blurred video (faces.py), already trimmed
     clean_a = work / "clean" / f"seg_{i:02d}.wav"   # voice-removed audio (voices.py), already trimmed
@@ -67,9 +88,10 @@ def render_segment(i, seg, src_dir, ov, work, fps):
     fc += f";[{ai}:a]aresample=48000,aformat=channel_layouts=stereo,afade=in:d=0.15,afade=out:st={d - 0.2}:d=0.2[a]"
     run(
         ["ffmpeg", "-v", "error", "-y", *inputs, "-filter_complex", fc, "-map", "[v]", "-map", "[a]",
-         "-c:v", "libx264", "-preset", "medium", "-crf", "16", "-pix_fmt", "yuv420p", "-r", fps,
+         "-c:v", "libx264", "-preset", "veryfast", "-crf", "14", "-pix_fmt", "yuv420p", "-r", fps,
          "-c:a", "pcm_s16le", out]
     )
+    key_file.write_text(key)
     return out
 
 
@@ -102,7 +124,7 @@ def assemble(cfg, clips, ov, out):
     )
     run(
         ["ffmpeg", "-v", "error", "-y", *inputs, "-filter_complex", ";".join(fc),
-         "-map", "[vout]", "-map", "[aout]", "-c:v", "libx264", "-preset", "slow", "-crf", "19",
+         "-map", "[vout]", "-map", "[aout]", "-c:v", "libx264", "-preset", "medium", "-crf", "19",
          "-profile:v", "high", "-pix_fmt", "yuv420p", "-movflags", "+faststart",
          "-c:a", "aac", "-b:a", "192k", "-ar", "48000", out]
     )
@@ -114,7 +136,10 @@ def main(src_dir, work_dir, out):
     work = Path(work_dir)
     ov = work / "overlays"
     run([sys.executable, "-I", HERE / "make_overlays.py", HERE / "edit.json", ov])
-    clips = [render_segment(i, s, src_dir, ov, work, cfg["fps"]) for i, s in enumerate(cfg["segments"])]
+    # segments are independent: encode them in parallel, skipping the ones whose inputs did not change
+    with ThreadPoolExecutor(max_workers=3) as pool:
+        clips = list(pool.map(lambda a: render_segment(a[0], a[1], src_dir, ov, work, cfg["fps"]),
+                              enumerate(cfg["segments"])))
     assemble(cfg, clips, ov, out)
 
 
