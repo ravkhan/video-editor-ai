@@ -15,6 +15,26 @@ INTER_XB = "/usr/share/fonts/opentype/inter/Inter-ExtraBold.otf"
 INTER_SB = "/usr/share/fonts/opentype/inter/Inter-SemiBold.otf"
 INTER_MD = "/usr/share/fonts/opentype/inter/Inter-Medium.otf"
 ARABIC = "/usr/share/fonts/truetype/freefont/FreeSerifBold.ttf"
+LOGO = Path(__file__).resolve().parent / "logo" / "export" / "final_avatar.png"
+
+
+def round_logo(d):
+    """The round photo logo (variant 8) as a d×d RGBA disc with a soft shadow margin."""
+    m = 40
+    im = Image.open(LOGO).convert("RGBA").resize((d, d), Image.LANCZOS)
+    mask = Image.new("L", (d * 4, d * 4), 0)
+    ImageDraw.Draw(mask).ellipse((0, 0, d * 4 - 1, d * 4 - 1), fill=255)
+    im.putalpha(mask.resize((d, d), Image.LANCZOS))
+    out = Image.new("RGBA", (d + 2 * m, d + 2 * m), (0, 0, 0, 0))
+    sh = Image.new("RGBA", out.size, (0, 0, 0, 0))
+    ImageDraw.Draw(sh).ellipse((m, m + 10, m + d, m + d + 10), fill=(0, 0, 0, 150))
+    out.alpha_composite(sh.filter(ImageFilter.GaussianBlur(14)))
+    out.alpha_composite(im, (m, m))
+    return out
+
+
+def paste_center(img, piece, cx, cy):
+    img.alpha_composite(piece, (cx - piece.width // 2, cy - piece.height // 2))
 
 
 def font(path, size):
@@ -89,8 +109,8 @@ def title_card():
         grad.putpixel((0, yy), a)
     img.alpha_composite(Image.merge("RGBA", [Image.new("L", (W, H), 0)] * 3 + [grad.resize((W, H))]))
     d = ImageDraw.Draw(img)
-    shadowed_text(img, (W // 2, 330), "صدقة", font(ARABIC, 170), GOLD, direction="rtl")
-    ornament(d, W // 2, 470)
+    paste_center(img, round_logo(300), W // 2, 300)
+    ornament(d, W // 2, 490)
     shadowed_text(img, (W // 2, 575), "САДАКА", font(INTER_XB, 128), WHITE)
     shadowed_text(img, (W // 2, 705), "В МЕДИНЕ", font(INTER_XB, 128), GOLD_LIGHT)
     shadowed_text(img, (W // 2, 815), "у Мечети Пророка (с.а.с.)", font(INTER_SB, 46), WHITE)
@@ -104,17 +124,18 @@ def brand_tag():
     s = "САДАКА В МЕДИНЕ"
     tw = text_w(d, s, f)
     x0, y0 = 54, 96
-    d.rounded_rectangle([x0, y0, x0 + tw + 76, y0 + 62], 31, fill=GREEN + (200,), outline=GOLD + (230,), width=2)
-    d.polygon([(x0 + 32, y0 + 19), (x0 + 44, y0 + 31), (x0 + 32, y0 + 43), (x0 + 20, y0 + 31)], fill=GOLD)
-    d.text((x0 + 58, y0 + 31), s, font=f, fill=WHITE, anchor="lm")
+    d.rounded_rectangle([x0, y0, x0 + tw + 100, y0 + 62], 31, fill=GREEN + (200,), outline=GOLD + (230,), width=2)
+    lg = round_logo(56)
+    img.alpha_composite(lg, (x0 + 6 - 40, y0 + 3 - 40))
+    d.text((x0 + 78, y0 + 31), s, font=f, fill=WHITE, anchor="lm")
     return img
 
 
 def end_card(cta):
     img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
-    shadowed_text(img, (W // 2, 330), "صدقة", font(ARABIC, 140), GOLD, direction="rtl")
-    ornament(d, W // 2, 450)
+    paste_center(img, round_logo(280), W // 2, 290)
+    ornament(d, W // 2, 465)
     y = 560
     for l in cta["headline"]:
         shadowed_text(img, (W // 2, y), l, font(INTER_XB, 84), WHITE)
