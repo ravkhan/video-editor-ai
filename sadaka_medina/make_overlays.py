@@ -92,7 +92,7 @@ def title_card():
     shadowed_text(img, (W // 2, 330), "صدقة", font(ARABIC, 170), GOLD, direction="rtl")
     ornament(d, W // 2, 470)
     shadowed_text(img, (W // 2, 575), "САДАКА", font(INTER_XB, 128), WHITE)
-    shadowed_text(img, (W // 2, 705), "МЕДИНЫ", font(INTER_XB, 128), GOLD_LIGHT)
+    shadowed_text(img, (W // 2, 705), "В МЕДИНЕ", font(INTER_XB, 128), GOLD_LIGHT)
     shadowed_text(img, (W // 2, 815), "у Мечети Пророка (с.а.с.)", font(INTER_SB, 46), WHITE)
     return img
 
@@ -101,7 +101,7 @@ def brand_tag():
     img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
     f = font(INTER_SB, 30)
-    s = "САДАКА МЕДИНЫ"
+    s = "САДАКА В МЕДИНЕ"
     tw = text_w(d, s, f)
     x0, y0 = 54, 96
     d.rounded_rectangle([x0, y0, x0 + tw + 76, y0 + 62], 31, fill=GREEN + (200,), outline=GOLD + (230,), width=2)

@@ -32,7 +32,12 @@ def render_segment(i, seg, src_dir, ov, work, fps):
     src = Path(src_dir) / f"{seg['src']}.MOV"
     out = work / f"seg_{i:02d}.mp4"
     kind = seg.get("kind")
-    inputs = ["-ss", seg["start"], "-t", d, "-i", src]
+    clean_v = work / "clean" / f"seg_{i:02d}.mp4"   # face-blurred video (faces.py), already trimmed
+    clean_a = work / "clean" / f"seg_{i:02d}.wav"   # voice-removed audio (voices.py), already trimmed
+    if clean_v.exists():
+        inputs = ["-t", d, "-i", clean_v]
+    else:
+        inputs = ["-ss", seg["start"], "-t", d, "-i", src]
     fc = f"[0:v]{grade(d)}[v0];"
     overlay = None
     if kind == "title":
@@ -59,7 +64,9 @@ def render_segment(i, seg, src_dir, ov, work, fps):
         )
     else:
         fc += "[v0]null[v]"
-    fc += f";[0:a]aresample=48000,aformat=channel_layouts=stereo,afade=in:d=0.15,afade=out:st={d - 0.2}:d=0.2[a]"
+    ai = len([x for x in inputs if x == "-i"])
+    inputs += ["-t", d, "-i", clean_a]
+    fc += f";[{ai}:a]aresample=48000,aformat=channel_layouts=stereo,afade=in:d=0.15,afade=out:st={d - 0.2}:d=0.2[a]"
     run(
         ["ffmpeg", "-v", "error", "-y", *inputs, "-filter_complex", fc, "-map", "[v]", "-map", "[a]",
          "-c:v", "libx264", "-preset", "medium", "-crf", "16", "-pix_fmt", "yuv420p", "-r", fps,
