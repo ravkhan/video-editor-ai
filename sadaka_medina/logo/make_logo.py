@@ -144,6 +144,24 @@ def main(out):
             + f'<path d="{tag_h}" fill="{GOLD_LIGHT}" opacity="0.9"/>')
     (out / "logo_horizontal_green.svg").write_text(svg(W, H, body, bg=GREEN_DEEP), encoding="utf-8")
 
+    # 5. Variants with the Instagram handle
+    handle = "@sadaka.nabawi"
+    W, H = 1200, 1500
+    hd, _ = text_path(INTER_SB, handle, 46, W / 2, 1420, tracking=0.04)
+    tag_v, _ = text_path(INTER_SB, "у Мечети Пророка", 34, W / 2, 1300, tracking=0.08)
+    body = (emblem(300, 150) + wordmark(W / 2, 990)[0]
+            + f'<path d="{tag_v}" fill="{GOLD_LIGHT}" opacity="0.85"/>'
+            + '<path d="M470,1352 L580,1352 M620,1352 L730,1352" stroke="url(#goldH)" stroke-width="2"/>'
+            + f'<path d="M600,1344 L608,1352 L600,1360 L592,1352 Z" fill="{GOLD}"/>'
+            + f'<path d="{hd}" fill="{WHITE}"/>')
+    (out / "logo_vertical_green_handle.svg").write_text(svg(W, H, body, bg=GREEN_DEEP), encoding="utf-8")
+    W, H = 1800, 700
+    hh, _ = text_path(INTER_SB, handle, 52, 702, 630, tracking=0.04, anchor="start")
+    tag_h2, _ = text_path(INTER_SB, "у Мечети Пророка", 44, 702, 545, tracking=0.08, anchor="start")
+    body = (emblem(110, 70, 0.72) + wordmark(700, 130, size=1.45, align="start")[0]
+            + f'<path d="{tag_h2}" fill="{GOLD_LIGHT}" opacity="0.9"/>' + f'<path d="{hh}" fill="{WHITE}"/>')
+    (out / "logo_horizontal_green_handle.svg").write_text(svg(W, H, body, bg=GREEN_DEEP), encoding="utf-8")
+
 
 if __name__ == "__main__":
     main(sys.argv[1])
