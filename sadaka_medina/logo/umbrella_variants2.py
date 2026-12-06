@@ -133,7 +133,7 @@ def rosette():
     return svg("".join(parts))
 
 
-def icon():
+def umbrella_icon():
     """Bold flat icon: wide funnel canopy with four scallops, lantern, column — gold on emerald."""
     top, edge = 190, 520
     lx, rx = 170, 910
@@ -151,9 +151,12 @@ def icon():
                f'<rect x="500" y="632" width="80" height="22" rx="4" fill="{BROWN}"/>')
     column = (f'<path d="M518,654 L562,654 L558,770 L522,770 Z" fill="url(#gold)"/>'
               f'<path d="M500,770 L580,770 L596,796 L484,796 Z" fill="url(#gold)"/>')
-    body = (f'<rect width="{S}" height="{S}" fill="url(#bg)"/>' + ring(GOLD, 515, 5)
-            + f'<path d="{canopy}" fill="url(#gold)"/>' + ribs + lantern + column + word(IVORY, 150, 960))
-    return svg(body)
+    return f'<path d="{canopy}" fill="url(#gold)"/>' + ribs + lantern + column
+
+
+def icon():
+    return svg(f'<rect width="{S}" height="{S}" fill="url(#bg)"/>' + ring(GOLD, 515, 5) + umbrella_icon()
+               + word(IVORY, 150, 960))
 
 
 def main(out):
