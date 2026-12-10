@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>صدقة — «Один финик»</title>
+<link rel="stylesheet" href="../common/base.css"></head>
+<body><div id="stage"><svg id="svg" viewBox="0 0 1080 1920" width="1080" height="1920" xmlns="http://www.w3.org/2000/svg"></svg>
+<div id="scrim"></div><div id="cues"></div><div id="wm"><img src="../common/logo-badge.png" alt=""></div>
+<div id="outro"><img src="../common/logo.jpg" alt=""><div class="tag"><div class="a"></div><div class="r"></div></div></div></div>
+<script src="timing.js"></script>
+<script src="../common/engine.js"></script>
+<script>
+// «Один финик»: a single date given sincerely grows until it is like a mountain.
+const DATE = (s = 1, id = '') => `<g id="${id}" transform="scale(${s})"><ellipse cx="0" cy="0" rx="46" ry="64" fill="url(#dateG)"/>
+  <ellipse cx="-14" cy="-22" rx="11" ry="26" fill="#d98a52" opacity=".55"/><path d="M-30,10 Q0,26 30,8" stroke="#3d1608" stroke-width="3" fill="none" opacity=".5"/>
+  <path d="M-6,-62 q6,-14 16,-16" stroke="#c9a46a" stroke-width="6" fill="none" stroke-linecap="round"/></g>`;
+// open hand, palm up, wrist at the bottom
+// open hand seen from the side, palm up, fingers curling at the left; sleeve to the right
+const HAND = `<g><path d="M170,-60 L620,-150 L640,120 L190,90 Z" fill="#f7f2e8"/><path d="M170,-60 L230,-72 L250,100 L190,90 Z" fill="#e6dcc9"/>
+  <path d="M200,60 C90,95 -110,95 -215,45 C-262,22 -275,-18 -255,-52 C-245,-68 -226,-66 -222,-48 C-214,-24 -196,-8 -160,-2
+           C-60,14 50,12 110,-10 C118,-40 112,-78 96,-104 C86,-122 104,-134 120,-122 C152,-98 176,-62 196,-50 Z" fill="#c8956d"/>
+  <path d="M-200,40 C-120,70 60,74 180,44" stroke="#a87552" stroke-width="5" fill="none" opacity=".55"/>
+  <path d="M-250,-30 C-238,-10 -220,4 -196,12 M-246,0 C-232,18 -214,28 -190,34" stroke="#a87552" stroke-width="3" fill="none" opacity=".6"/>
+  <ellipse cx="-40" cy="2" rx="130" ry="16" fill="#a87552" opacity=".35"/></g>`;
+function palm(id) {
+  let fr = '';
+  const A = [-160, -130, -100, -70, -40, -10, 20, 50, 80, 110, 140];
+  A.forEach((a, i) => fr += `<g class="frond" data-a="${a}" data-i="${i}"><path d="M0,0 C60,-40 170,-40 300,30 C180,-10 70,0 0,14 Z" fill="${i % 2 ? '#2f7d4f' : '#3d9460'}"/>
+    ${[60, 110, 160, 210, 250].map(x => `<path d="M${x},${-14 + x * 0.04} l26,${i % 2 ? 26 : -26}" stroke="${i % 2 ? '#2f7d4f' : '#3d9460'}" stroke-width="7" stroke-linecap="round"/>`).join('')}</g>`);
+  let trunk = '';
+  for (let k = 0; k < 14; k++) trunk += `<path d="M${-30 + k * 0.6},${-k * 40} L${30 - k * 0.6},${-k * 40} L${26 - k * 0.6},${-k * 40 - 44} L${-26 + k * 0.6},${-k * 40 - 44} Z" fill="${k % 2 ? '#8a5a35' : '#7b4f2e'}"/>`;
+  return `<g id="${id}"><g class="trunk">${trunk}</g><g class="crown" transform="translate(0,-570)">${fr}
+    <g class="bunch">${[[-30, 30], [0, 44], [30, 30], [-14, 60], [16, 62]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="14" ry="19" fill="#8a3b1a"/>`).join('')}</g></g></g>`;
+}
+const V = {
+  defs: `
+    <radialGradient id="dateG" cx=".4" cy=".35"><stop offset="0" stop-color="#b5582b"/><stop offset=".6" stop-color="#6e2c12"/><stop offset="1" stop-color="#3d1608"/></radialGradient>
+    <radialGradient id="warmBg" cx=".5" cy=".55"><stop offset="0" stop-color="#fbeccb"/><stop offset=".55" stop-color="#e9c48a"/><stop offset="1" stop-color="#b98447"/></radialGradient>
+    <linearGradient id="paleSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfe0e6"/><stop offset="1" stop-color="#f6e6c4"/></linearGradient>
+    <linearGradient id="duskSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d2a44"/><stop offset=".55" stop-color="#7c4f5c"/><stop offset="1" stop-color="#e59a5a"/></linearGradient>
+    <linearGradient id="nightSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1630"/><stop offset=".7" stop-color="#22305a"/><stop offset="1" stop-color="#5b4a6a"/></linearGradient>
+    <linearGradient id="daySky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fb6d8"/><stop offset="1" stop-color="#f3e2bd"/></linearGradient>
+    <linearGradient id="mtnG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3c4"/><stop offset=".35" stop-color="#f0cf7c"/><stop offset="1" stop-color="#b8893a"/></linearGradient>
+    <linearGradient id="sandG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8c48a"/><stop offset="1" stop-color="#c48e50"/></linearGradient>`,
+  scenes: [
+    { len: 6, // one date on an open palm
+      build: () => `<rect width="1080" height="1920" fill="url(#warmBg)"/>
+        ${[...Array(14)].map((_, i) => `<circle class="bk" cx="${(rnd() * 1080).toFixed(0)}" cy="${(700 + rnd() * 1100).toFixed(0)}" r="${(20 + rnd() * 60).toFixed(0)}" fill="#fff6dc" opacity=".25"/>`).join('')}
+        <circle cx="540" cy="1080" r="420" fill="url(#glowG)" opacity=".7"/>
+        <g transform="translate(520,1430) rotate(-4)">${HAND}</g><g id="d1" transform="translate(490,1350)">${DATE(1.3)}</g>`,
+      anim(lt, L) {
+        cam(1, lerp(1.0, 1.12, smooth(lt / L)), 540, 1300);
+        setT($('d1'), `translate(490,${1350 - Math.sin(lt * 1.5) * 4}) rotate(${Math.sin(lt) * 2})`);
+        document.querySelectorAll('#s1 .bk').forEach((b, i) => setT(b, `translate(0,${-lt * (8 + i * 2)})`));
+      } },
+    { len: 5, // a tiny thing in a vast desert
+      build: () => {
+        let sand = '';
+        for (let i = 0; i < 70; i++) sand += `<circle class="gr" data-y="${(1150 + rnd() * 700).toFixed(0)}" data-v="${(120 + rnd() * 260).toFixed(0)}" data-o="${(rnd() * 1200).toFixed(0)}" r="${(1.5 + rnd() * 2.5).toFixed(1)}" fill="#fff1d2" opacity=".7"/>`;
+        return `<rect width="1080" height="1920" fill="url(#paleSky)"/>
+          <path d="M-40,1180 Q270,1120 540,1170 T1120,1150 L1120,1960 L-40,1960 Z" fill="#e7c58e"/>
+          <path d="M-40,1300 Q300,1240 620,1310 T1120,1280 L1120,1960 L-40,1960 Z" fill="url(#sandG)"/>
+          <g transform="translate(540,1430)"><ellipse cx="4" cy="16" rx="20" ry="5" fill="#8a5a2e" opacity=".5"/>${DATE(0.28)}</g>${sand}`;
+      },
+      anim(lt, L) {
+        cam(2, lerp(3.2, 1.0, smooth(lt / (L * 0.8))), 540, 1430);
+        document.querySelectorAll('#s2 .gr').forEach(g => { const x = ((+g.dataset.o + lt * +g.dataset.v) % 1300) - 110; g.setAttribute('cx', x.toFixed(0)); g.setAttribute('cy', (+g.dataset.y + Math.sin(x / 60) * 8).toFixed(0)); });
+      } },
+    { len: 8, // the date glows and goes into the earth like a seed
+      build: () => `<rect width="1080" height="1920" fill="url(#duskSky)"/>
+        <path d="M-40,1280 Q300,1230 600,1290 T1120,1270 L1120,1960 L-40,1960 Z" fill="#a8703f"/>
+        <rect y="1400" width="1080" height="560" fill="#7d4f2b"/>
+        ${[0, 1, 2].map(i => `<ellipse class="ring" data-i="${i}" cx="540" cy="1420" rx="10" ry="3" fill="none" stroke="#ffe39a" stroke-width="4"/>`).join('')}
+        <circle id="glow3" cx="540" cy="1300" r="260" fill="url(#glowG)" opacity="0"/>
+        <g id="d3">${DATE(0.9)}</g>
+        <g id="roots3" opacity="0" stroke="#ffd877" stroke-width="5" fill="none" stroke-linecap="round">
+          <path d="M540,1430 C520,1520 470,1580 420,1680"/><path d="M540,1430 C560,1530 620,1600 690,1690"/><path d="M540,1430 C540,1540 545,1640 530,1780"/></g>`,
+      anim(lt, L) {
+        cam(3, lerp(1.0, 1.06, smooth(lt / L)), 540, 1400);
+        const g = ramp(lt, 0.4, 2.0), down = ramp(lt, 3.0, 5.4);
+        setT($('d3'), `translate(540,${lerp(1320, 1460, down)}) scale(${lerp(1, 0.55, down)})`);
+        op($('d3'), 1 - ramp(lt, 4.8, 5.6));
+        op($('glow3'), g * (0.8 + 0.2 * Math.sin(lt * 3)));
+        setT($('glow3'), `translate(0,${down * 120})`);
+        document.querySelectorAll('#s3 .ring').forEach(r => { const p = ((lt - 4.6 - r.dataset.i * 0.6) / 2.2); const k = clamp(p);
+          r.setAttribute('rx', (10 + k * 420).toFixed(0)); r.setAttribute('ry', (3 + k * 70).toFixed(0)); op(r, p > 0 && p < 1 ? (1 - k) : 0); });
+        const rt = ramp(lt, 5.0, 7.0); op($('roots3'), rt);
+        document.querySelectorAll('#roots3 path').forEach(p => { p.style.strokeDasharray = 420; p.style.strokeDashoffset = (420 * (1 - rt)).toFixed(0); });
+      } },
+    { len: 7, // days pass, it grows into a palm
+      build: () => `<rect width="1080" height="1920" fill="url(#daySky)"/><rect id="night4" width="1080" height="1920" fill="url(#nightSky)" opacity="0"/>
+        <g id="orb4"><circle r="70" fill="#fff6d6"/><circle r="160" fill="url(#glowG)"/></g>
+        <path d="M-40,1380 Q300,1330 600,1390 T1120,1370 L1120,1960 L-40,1960 Z" fill="#d6a868"/><rect y="1470" width="1080" height="500" fill="#c49056"/>
+        <g transform="translate(540,1470)">${palm('palm4')}</g><rect id="dim4" width="1080" height="1920" fill="#0b1630" opacity="0"/>`,
+      anim(lt, L) {
+        cam(4, lerp(1.08, 1.0, smooth(lt / L)), 540, 1300);
+        const cyc = lt / 2.3, ph = cyc % 1;            // day/night cycles
+        const a = Math.PI * ph; setT($('orb4'), `translate(${lerp(1000, 80, ph)},${1300 - Math.sin(a) * 650})`);
+        const nightK = 0.5 - 0.5 * Math.cos(2 * Math.PI * cyc); op($('dim4'), 0.35 * nightK);
+        const g = ramp(lt, 0.2, 6.2);
+        const tr = $('palm4').querySelector('.trunk'); setT(tr, `scale(${lerp(0.4, 1, g)},${g})`);
+        const crown = $('palm4').querySelector('.crown'); setT(crown, `translate(0,${-570 * g}) scale(${lerp(0.15, 1, g)})`);
+        $('palm4').querySelectorAll('.frond').forEach(f => { const a0 = +f.dataset.a; setT(f, `rotate(${lerp(-90, a0, ramp(lt, 1 + f.dataset.i * 0.25, 4 + f.dataset.i * 0.25))}) scale(${lerp(0.3, 1, g)})`); });
+        op($('palm4').querySelector('.bunch'), ramp(lt, 5.0, 6.0));
+      } },
+    { len: 6, // like a mountain
+      build: () => {
+        let stars = '';
+        for (let i = 0; i < 60; i++) stars += `<circle class="st" data-p="${(rnd() * 6).toFixed(2)}" cx="${(rnd() * 1080).toFixed(0)}" cy="${(rnd() * 1000).toFixed(0)}" r="${(1 + rnd() * 2.2).toFixed(1)}" fill="#fff"/>`;
+        return `<rect width="1080" height="1920" fill="url(#nightSky)"/>${stars}
+          <g id="mtn5"><circle cx="540" cy="1100" r="700" fill="url(#glowG)" opacity=".7"/>
+            <path d="M-100,1480 L300,880 L420,980 L560,640 L700,900 L820,820 L1180,1480 Z" fill="url(#mtnG)"/>
+            <path d="M560,640 L620,1480 L700,900 Z" fill="#fff6d8" opacity=".35"/><path d="M300,880 L360,1480 L420,980 Z" fill="#fff6d8" opacity=".25"/></g>
+          <path d="M-40,1460 Q300,1420 600,1470 T1120,1450 L1120,1960 L-40,1960 Z" fill="#2c2238"/>
+          <g transform="translate(540,1520) scale(.72)">${palm('palm5').replace(/#2f7d4f|#3d9460/g, '#1d1830').replace(/#8a5a35|#7b4f2e|#8a3b1a/g, '#1d1830')}</g>`;
+      },
+      anim(lt, L) {
+        cam(5, lerp(1.15, 1.0, smooth(lt / L)), 540, 1500);
+        const r = ramp(lt, 0.2, 3.6); setT($('mtn5'), `translate(0,${(1 - r) * 700})`); op($('mtn5'), ramp(lt, 0, 0.8));
+        $('palm5').querySelectorAll('.frond').forEach(f => setT(f, `rotate(${f.dataset.a})`));
+        document.querySelectorAll('#s5 .st').forEach(s => op(s, 0.4 + 0.6 * Math.abs(Math.sin(lt * 1.5 + +s.dataset.p))));
+      } },
+    { len: 7, // Medina: dates for the pilgrims
+      build: () => {
+        let dates = '';
+        for (let i = 0; i < 16; i++) { const a = i * 2.4, r = 30 + (i % 4) * 34; dates += `<g transform="translate(${(Math.cos(a) * r * 1.4).toFixed(0)},${(Math.sin(a) * r * 0.45 - 20).toFixed(0)})">${DATE(0.34)}</g>`; }
+        const cupS = x => `<g transform="translate(${x},1500)"><path d="M-26,-60 L26,-60 L20,0 L-20,0 Z" fill="#f7f3ea" stroke="#c9b48c" stroke-width="3"/><path d="M-23,-46 L23,-46 L20,-4 L-20,-4 Z" fill="#7cc6d8"/></g>`;
+        return `<rect width="1080" height="1920" fill="url(#daySky)"/>
+          <g opacity=".85"><path d="M610,1120 C610,980 800,980 800,1120 Z" fill="#2f8a5b"/><rect x="700" y="950" width="8" height="34" fill="${C.gold}"/>
+            <rect x="150" y="760" width="46" height="380" fill="#efe7d6"/><path d="M150,760 L173,680 L196,760 Z" fill="#cfc2a6"/>
+            <rect x="900" y="800" width="40" height="340" fill="#efe7d6"/><path d="M900,800 L920,730 L940,800 Z" fill="#cfc2a6"/></g>
+          <rect y="1120" width="1080" height="820" fill="#efe4cf"/>
+          <g transform="translate(130,1720)">${umbrella(560, 760, 'u61')}</g>
+          <path d="M120,1560 L960,1560 L900,1640 L180,1640 Z" fill="#8c2f2a"/><path d="M120,1560 L960,1560" stroke="${C.gold}" stroke-width="6"/>
+          <g transform="translate(540,1520) scale(1.25)"><ellipse rx="200" ry="56" fill="#d9b25c"/><ellipse rx="180" ry="46" fill="#e8c878"/>${dates}</g>
+          ${cupS(230)}${cupS(300)}${cupS(860)}
+          <g id="arm6"><path d="M1200,1260 L900,1380 C880,1388 870,1410 880,1428 L940,1460 L1200,1360 Z" fill="#f9f6ef"/>
+            <g transform="translate(880,1420)"><ellipse rx="44" ry="30" fill="#c8956d"/><rect x="-62" y="-14" width="48" height="22" rx="11" fill="#c8956d"/></g></g>
+          <g id="pick6" transform="translate(600,1490)">${DATE(0.42)}</g>`;
+      },
+      anim(lt, L) {
+        cam(6, lerp(1.06, 1.0, smooth(lt / L)), 540, 1450);
+        const reach = ramp(lt, 1.2, 2.6) * (1 - ramp(lt, 3.2, 4.6));
+        setT($('arm6'), `translate(${lerp(200, -230, reach)},${lerp(-40, 70, reach)})`);
+        const take = ramp(lt, 3.2, 4.6);
+        setT($('pick6'), `translate(${lerp(600, 830, take)},${lerp(1490, 1450, take) - Math.sin(Math.PI * take) * 40})`);
+        op($('pick6'), 1 - ramp(lt, 4.3, 4.6));
+        document.querySelector('#u61 .canopy').setAttribute('transform', `scale(${lerp(0.7, 1, ramp(lt, 0, 2))},1)`);
+      } },
+  ],
+  cues: [
+    { ru: 'Один финик.<br>Маленькая садака, которую легко не заметить' },
+    { ru: 'Кажется, что такая мелочь<br>ничего не изменит' },
+    { ar: 'مَنْ تَصَدَّقَ بِعَدْلِ تَمْرَةٍ مِنْ كَسْبٍ طَيِّبٍ، وَلَا يَقْبَلُ اللَّهُ إِلَّا الطَّيِّبَ', ru: '«Кто подаст садаку размером с финик из честного заработка, — а Аллах принимает только благое, —', src: 'Хадис, аль-Бухари и Муслим' },
+    { ar: 'فَإِنَّ اللَّهَ يَتَقَبَّلُهَا بِيَمِينِهِ ثُمَّ يُرَبِّيهَا لِصَاحِبِهِ كَمَا يُرَبِّي أَحَدُكُمْ فَلُوَّهُ', ru: 'то Аллах примет её Своей правой рукой и будет растить её для него, как вы растите жеребёнка,', src: 'Хадис, аль-Бухари и Муслим' },
+    { ar: 'حَتَّى تَكُونَ مِثْلَ الْجَبَلِ', ru: 'пока она не станет подобна горе»', src: 'Хадис, аль-Бухари и Муслим' },
+    { ru: 'Сегодня твой финик может накормить паломника у Мечети Пророка ﷺ' },
+  ],
+  outroLen: 4,
+  tag: { ar: 'لَا تَحْقِرَنَّ مِنَ الْمَعْرُوفِ شَيْئًا', ru: 'Не считай свою садаку малой' },
+};
+startVideo(V);
+</script></body></html>

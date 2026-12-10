@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>صدقة — «Тайная садака»</title>
+<link rel="stylesheet" href="../common/base.css"></head>
+<body><div id="stage"><svg id="svg" viewBox="0 0 1080 1920" width="1080" height="1920" xmlns="http://www.w3.org/2000/svg"></svg>
+<div id="scrim"></div><div id="cues"></div><div id="wm"><img src="../common/logo-badge.png" alt=""></div>
+<div id="outro"><img src="../common/logo.jpg" alt=""><div class="tag"><div class="a"></div><div class="r"></div></div></div></div>
+<script src="timing.js"></script>
+<script src="../common/engine.js"></script>
+<script>
+// «Тайная садака»: given so quietly that the left hand does not know what the right gave.
+const SKIN = '#c8956d', LINE = '#a87552';
+// open hand seen from the side, palm up, fingertips to the left, sleeve to the right
+const HAND = (sleeve = '#f7f2e8') => `<g><path d="M170,-60 L620,-150 L640,120 L190,90 Z" fill="${sleeve}"/>
+  <path d="M200,60 C90,95 -110,95 -215,45 C-262,22 -275,-18 -255,-52 C-245,-68 -226,-66 -222,-48 C-214,-24 -196,-8 -160,-2
+           C-60,14 50,12 110,-10 C118,-40 112,-78 96,-104 C86,-122 104,-134 120,-122 C152,-98 176,-62 196,-50 Z" fill="${SKIN}"/>
+  <path d="M-200,40 C-120,70 60,74 180,44" stroke="${LINE}" stroke-width="5" fill="none" opacity=".55"/></g>`;
+// closed hand (fist) seen from the side, sleeve to the right
+const FIST = (sleeve = '#f7f2e8') => `<g><path d="M120,-70 L620,-150 L640,120 L140,80 Z" fill="${sleeve}"/>
+  <path d="M150,70 C60,96 -90,90 -120,40 C-140,0 -128,-60 -90,-74 C-40,-92 60,-88 150,-60 Z" fill="${SKIN}"/>
+  ${[-80, -40, 0, 40].map(x => `<path d="M${x},-78 C${x - 14},-40 ${x - 14},0 ${x},30" stroke="${LINE}" stroke-width="4" fill="none" opacity=".6"/>`).join('')}</g>`;
+const POUCH = `<g><path d="M-44,0 C-56,-40 -40,-78 -16,-86 L16,-86 C40,-78 56,-40 44,0 Z" fill="${C.green2}"/><path d="M-20,-86 L20,-86 L26,-100 L-26,-100 Z" fill="${C.green}"/>
+  <path d="M-22,-84 Q0,-74 22,-84" stroke="${C.gold}" stroke-width="5" fill="none"/><path d="${star8(16)}" transform="translate(0,-40)" fill="${C.gold}"/></g>`;
+const LANTERN = (id = '') => `<g id="${id}"><line x1="0" y1="-220" x2="0" y2="-80" stroke="#6b5a3a" stroke-width="3"/>
+  <circle class="lg" r="120" fill="url(#glowG)" opacity="0"/><path d="M-26,-80 L26,-80 L36,-40 L28,30 L-28,30 L-36,-40 Z" fill="#3a2f22"/>
+  <path class="lw" d="M-18,-66 L18,-66 L26,-38 L20,20 L-20,20 L-26,-38 Z" fill="#5a4a33"/><path d="M-10,30 L10,30 L0,48 Z" fill="#3a2f22"/></g>`;
+function stars(n, y1 = 1100) { let s = ''; for (let i = 0; i < n; i++) s += `<circle class="st" data-p="${(rnd() * 6).toFixed(2)}" cx="${(rnd() * 1080).toFixed(0)}" cy="${(rnd() * y1).toFixed(0)}" r="${(0.8 + rnd() * 2.2).toFixed(1)}" fill="#fff"/>`; return s; }
+const twinkle = (sc, lt) => document.querySelectorAll(`#s${sc} .st`).forEach(s => op(s, 0.35 + 0.65 * Math.abs(Math.sin(lt * 1.2 + +s.dataset.p))));
+const moon = (x, y, r) => `<g transform="translate(${x},${y})"><circle r="${r * 2.6}" fill="url(#glowG)" opacity=".35"/><circle r="${r}" fill="#fbf1d0"/><circle cx="${r * 0.42}" cy="${-r * 0.16}" r="${r * 0.86}" fill="#16213d"/></g>`;
+function door(x, y, w, h, lit, id = '') {
+  return `<g id="${id}" transform="translate(${x},${y})"><path d="M${-w / 2 - 22},0 L${-w / 2 - 22},${-h} Q0,${-h - w * 0.75} ${w / 2 + 22},${-h} L${w / 2 + 22},0 Z" fill="#2a3352"/>
+    <path d="M${-w / 2},0 L${-w / 2},${-h + 10} Q0,${-h - w * 0.55} ${w / 2},${-h + 10} L${w / 2},0 Z" fill="#4a2f22"/>
+    <line x1="0" y1="0" x2="0" y2="${-h - w * 0.2}" stroke="#2e1d14" stroke-width="5"/>
+    <circle cx="${-12}" cy="${-h * 0.45}" r="6" fill="${C.gold}"/><circle cx="12" cy="${-h * 0.45}" r="6" fill="${C.gold}"/>
+    ${lit ? `<rect class="slit" x="${-w / 2}" y="-6" width="${w}" height="6" fill="#ffd877"/><path class="slitg" d="M${-w / 2},0 L${w / 2},0 L${w / 2 + 90},60 L${-w / 2 - 90},60 Z" fill="#ffd877" opacity=".25"/>` : ''}
+    <rect x="${-w / 2 - 40}" y="0" width="${w + 80}" height="22" fill="#3a4060"/></g>`;
+}
+const V = {
+  defs: `
+    <linearGradient id="predawn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0c1431"/><stop offset=".6" stop-color="#1f2c56"/><stop offset="1" stop-color="#3c4a74"/></linearGradient>
+    <linearGradient id="wallG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#36406a"/><stop offset="1" stop-color="#252d4c"/></linearGradient>
+    <radialGradient id="darkV" cx=".5" cy=".55"><stop offset="0" stop-color="#2a3456"/><stop offset="1" stop-color="#0b1024"/></radialGradient>
+    <linearGradient id="fajr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#25335f"/><stop offset=".55" stop-color="#7d7fa6"/><stop offset=".85" stop-color="#e8b79a"/><stop offset="1" stop-color="#f3d6a8"/></linearGradient>
+    <linearGradient id="nightSand" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6d6680"/><stop offset="1" stop-color="#3f3a55"/></linearGradient>`,
+  scenes: [
+    { len: 6, // a quiet street before dawn
+      build: () => `<rect width="1080" height="1920" fill="url(#predawn)"/>${stars(70, 900)}${moon(820, 760, 46)}
+        <rect y="1000" width="1080" height="920" fill="url(#wallG)"/>
+        <path d="M0,1000 ${[...Array(19)].map((_, i) => `L${i * 60},1000 L${i * 60},985 L${i * 60 + 30},985 L${i * 60 + 30},1000`).join(' ')} L1080,1000" fill="#36406a"/>
+        ${door(180, 1700, 170, 380, false)}${door(540, 1700, 190, 420, true, 'door1')}${door(900, 1700, 170, 380, false)}
+        <g transform="translate(360,1330)">${LANTERN('lan1a')}</g><g transform="translate(720,1330)">${LANTERN('lan1b')}</g>
+        <rect y="1722" width="1080" height="200" fill="#1c2240"/>`,
+      anim(lt, L) {
+        cam(1, lerp(1.0, 1.1, smooth(lt / L)), 540, 1500);
+        twinkle(1, lt);
+        ['lan1a', 'lan1b'].forEach((id, i) => { const g = $(id); const f = 0.8 + 0.2 * Math.sin(lt * 7 + i) * Math.sin(lt * 3.3);
+          op(g.querySelector('.lg'), f); g.querySelector('.lw').setAttribute('fill', '#ffcf6a'); });
+        op(document.querySelector('#door1 .slitg'), 0.2 + 0.1 * Math.sin(lt * 2));
+      } },
+    { len: 6, // the right hand gives, the left hand is closed and turned away
+      build: () => `<rect width="1080" height="1920" fill="url(#darkV)"/><circle id="g2" cx="560" cy="1180" r="380" fill="url(#glowG)" opacity=".35"/>
+        <g id="rh2" transform="translate(720,1250) scale(.9)">${HAND()}<g transform="translate(-60,-2)">${POUCH}</g></g>
+        <g id="lh2" transform="translate(330,1560) scale(-.85,.85)">${FIST()}</g>`,
+      anim(lt, L) {
+        cam(2, lerp(1.05, 1.0, smooth(lt / L)), 540, 1300);
+        setT($('rh2'), `translate(${720 - Math.sin(lt * 1.2) * 6},${1250 - ramp(lt, 0.3, 2) * 20}) scale(.9)`);
+        const away = ramp(lt, 2.4, 4.4);
+        setT($('lh2'), `translate(${330 - away * 260},${1560 + away * 160}) scale(-.85,.85)`); op($('lh2'), 1 - away * 0.85);
+        op($('g2'), 0.3 + 0.08 * Math.sin(lt * 2));
+      } },
+    { len: 8, // seven lights
+      build: () => {
+        let lan = '';
+        for (let i = 0; i < 7; i++) { const x = 140 + i * 133, y = 1180 + Math.abs(i - 3) * -40 + 120; lan += `<g transform="translate(${x},${y})">${LANTERN('l3' + i)}</g>`; }
+        let tiles = '';
+        for (let i = 0; i < 9; i++) tiles += `<path d="${star8(34)}" transform="translate(${100 + i * 110},860)" fill="none" stroke="${C.gold}" stroke-width="3" opacity=".55"/>`;
+        return `<rect width="1080" height="1920" fill="url(#predawn)"/>${stars(90, 1000)}
+          <path d="M40,1920 L40,1060 Q40,700 540,620 Q1040,700 1040,1060 L1040,1920" fill="none" stroke="${C.gold}" stroke-width="6" opacity=".7"/>
+          <path d="M80,1920 L80,1070 Q80,750 540,672 Q1000,750 1000,1070 L1000,1920" fill="none" stroke="${C.gold}" stroke-width="2" opacity=".5"/>
+          ${tiles}<rect y="1640" width="1080" height="300" fill="#1a2140"/>${lan}`;
+      },
+      anim(lt, L) {
+        cam(3, lerp(1.08, 1.0, smooth(lt / L)), 540, 1200);
+        twinkle(3, lt);
+        for (let i = 0; i < 7; i++) { const g = $('l3' + i), on = ramp(lt, 0.8 + i * 0.55, 1.3 + i * 0.55);
+          op(g.querySelector('.lg'), on * (0.85 + 0.15 * Math.sin(lt * 6 + i)));
+          g.querySelector('.lw').setAttribute('fill', on > 0.5 ? '#ffcf6a' : '#5a4a33'); }
+      } },
+    { len: 8, // the pouch is left at a door, quietly
+      build: () => `<rect width="1080" height="1920" fill="url(#wallG)"/>
+        ${door(470, 1450, 380, 760, true, 'door4')}<g transform="translate(870,960)">${LANTERN('lan4')}</g>
+        <rect y="1472" width="1080" height="260" fill="#1c2240"/>
+        <g id="pk4">${POUCH}</g>
+        <g id="rh4">${HAND('#e9e2d3')}</g>`,
+      anim(lt, L) {
+        cam(4, lerp(1.0, 1.06, smooth(lt / L)), 540, 1500);
+        const g = $('lan4'); op(g.querySelector('.lg'), 0.85 + 0.15 * Math.sin(lt * 7)); g.querySelector('.lw').setAttribute('fill', '#ffcf6a');
+        const inn = ramp(lt, 0.4, 2.4), put = ramp(lt, 2.4, 3.4), out = ramp(lt, 3.8, 5.6);
+        const hx = lerp(1300, 780, inn) + out * 600, hy = lerp(1370, 1430, put) - out * 40;
+        setT($('rh4'), `translate(${hx},${hy}) scale(.8)`);
+        const px = out > 0 || put >= 1 ? 732 : hx - 48, py = put >= 1 || out > 0 ? 1470 : hy - 2;
+        setT($('pk4'), `translate(${px},${py}) scale(.8)`);
+      } },
+    { len: 6, // footprints the wind erases
+      build: () => {
+        let fp = '';
+        for (let i = 0; i < 10; i++) { const x = 120 + i * 82, y = 1700 - i * 34 + (i % 2 ? 26 : -26);
+          fp += `<g class="fp" data-i="${i}" transform="translate(${x},${y}) rotate(${-24}) scale(1.7)"><ellipse rx="20" ry="11" fill="#211c33"/><ellipse cx="-24" cy="0" rx="9" ry="8" fill="#211c33"/></g>`; }
+        let gr = ''; for (let i = 0; i < 80; i++) gr += `<circle class="gr" data-y="${(1300 + rnd() * 600).toFixed(0)}" data-v="${(200 + rnd() * 300).toFixed(0)}" data-o="${(rnd() * 1300).toFixed(0)}" r="${(1.5 + rnd() * 2).toFixed(1)}" fill="#d8d2e8" opacity=".6"/>`;
+        return `<rect width="1080" height="1920" fill="url(#predawn)"/>${stars(50, 900)}
+          <path d="M-40,1250 Q300,1200 600,1260 T1120,1230 L1120,1960 L-40,1960 Z" fill="url(#nightSand)"/>
+          <g transform="translate(990,1340) scale(.5)">${door(0, 0, 190, 420, true)}</g>${fp}${gr}`;
+      },
+      anim(lt, L) {
+        cam(5, lerp(1.04, 1.0, smooth(lt / L)), 540, 1500);
+        twinkle(5, lt);
+        document.querySelectorAll('#s5 .fp').forEach(f => op(f, 0.9 * (1 - ramp(lt, 0.6 + f.dataset.i * 0.42, 1.4 + f.dataset.i * 0.42))));
+        document.querySelectorAll('#s5 .gr').forEach(g => { const x = ((+g.dataset.o + lt * +g.dataset.v) % 1300) - 110; g.setAttribute('cx', x.toFixed(0)); g.setAttribute('cy', (+g.dataset.y + Math.sin(x / 50) * 10).toFixed(0)); });
+      } },
+    { len: 5, // only you, and the One who sees everything
+      build: () => `<rect width="1080" height="1920" fill="url(#predawn)"/>${stars(220, 1500)}${moon(760, 820, 60)}
+        <path d="M0,1560 L1080,1560 L1080,1920 L0,1920 Z" fill="#0f1530"/><path d="M0,1560 L1080,1560" stroke="#2a3456" stroke-width="4"/>
+        <g transform="translate(400,1560)">${figure('#0b0f24', 0.5)}</g>`,
+      anim(lt, L) { cam(6, lerp(1.0, 1.12, smooth(lt / L)), 540, 1100, 0, lerp(0, 60, smooth(lt / L))); twinkle(6, lt); } },
+    { len: 8, // Medina at dawn: water for the pilgrims
+      build: () => {
+        let umbs = ''; [[110, 1500], [370, 1480], [710, 1480], [970, 1500]].forEach(([x, y], i) => umbs += `<g transform="translate(${x},${y})">${umbrella(300, 420, 'u7' + i)}</g>`);
+        let cool = ''; for (let i = 0; i < 5; i++) cool += `<g transform="translate(${300 + i * 120},1540)"><rect x="-38" y="-130" width="76" height="130" rx="12" fill="#e7e3d8" stroke="#b9ab8a" stroke-width="3"/><rect x="-38" y="-130" width="76" height="36" rx="12" fill="${C.green2}"/><rect x="-6" y="-48" width="12" height="16" fill="#9aa0a3"/></g>`;
+        let pil = ''; [[150, 1650, .5], [250, 1630, .45], [830, 1650, .5], [930, 1630, .47]].forEach(([x, y, s], i) => pil += `<g class="pil" data-x="${x}" data-y="${y}" data-i="${i}" transform="translate(${x},${y})"><g stroke="#b5ab98" stroke-width="5">${figure('#fbfaf6', s)}</g></g>`);
+        return `<rect width="1080" height="1920" fill="url(#fajr)"/>${stars(30, 500)}
+          <g fill="#3b3f63"><rect x="120" y="760" width="44" height="420"/><path d="M120,760 L142,680 L164,760 Z"/><rect x="916" y="760" width="44" height="420"/><path d="M916,760 L938,680 L960,760 Z"/>
+          <rect x="0" y="1080" width="1080" height="140"/><path d="M620,1080 C620,950 790,950 790,1080 Z" fill="#2f6b55"/></g>
+          <circle class="ml" cx="142" cy="900" r="10" fill="#ffe7a8"/><circle class="ml" cx="938" cy="900" r="10" fill="#ffe7a8"/>
+          <rect y="1220" width="1080" height="720" fill="#d9cdb8"/>${umbs}${cool}${pil}`;
+      },
+      anim(lt, L) {
+        cam(7, lerp(1.08, 1.0, smooth(lt / L)), 540, 1400);
+        twinkle(7, lt);
+        for (let i = 0; i < 4; i++) document.querySelector(`#u7${i} .canopy`).setAttribute('transform', `scale(${lerp(0.1, 1, ramp(lt, 1 + i * 0.4, 3 + i * 0.4))},${lerp(0.5, 1, ramp(lt, 1 + i * 0.4, 3 + i * 0.4))})`);
+        document.querySelectorAll('#s7 .pil').forEach(g => { const i = +g.dataset.i; setT(g, `translate(${+g.dataset.x + (i % 2 ? -1 : 1) * lt * 10},${g.dataset.y})`); });
+      } },
+  ],
+  cues: [
+    { ru: 'Есть садака,<br>о которой не знает никто' },
+    { ru: 'Ни соседи, ни друзья…<br>даже собственная левая рука' },
+    { ar: 'سَبْعَةٌ يُظِلُّهُمُ اللَّهُ فِي ظِلِّهِ يَوْمَ لَا ظِلَّ إِلَّا ظِلُّهُ', ru: '«Семерых Аллах укроет Своей тенью в День, когда не будет иной тени, кроме Его тени…»', src: 'Хадис, аль-Бухари и Муслим' },
+    { ar: 'وَرَجُلٌ تَصَدَّقَ بِصَدَقَةٍ فَأَخْفَاهَا حَتَّى لَا تَعْلَمَ شِمَالُهُ مَا تُنْفِقُ يَمِينُهُ', ru: '«…и человек, который подал садаку так тайно, что его левая рука не знала, что раздала правая»', src: 'Хадис, аль-Бухари и Муслим' },
+    { ru: 'Без имени. Без благодарности.<br>Без камеры' },
+    { ru: 'Только ты…<br>и Тот, Кто видит всё' },
+    { ru: 'Твоя тайная садака может напоить паломников у Мечети Пророка ﷺ.<br>И пусть об этом знает только Аллах' },
+  ],
+  outroLen: 4,
+  tag: { ar: 'صَدَقَةُ السِّرِّ', ru: 'Подай тайно' },
+};
+startVideo(V);
+</script></body></html>
