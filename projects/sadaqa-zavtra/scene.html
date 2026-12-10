@@ -40,6 +40,7 @@
     <div class="tag"><div class="a">لَا تُؤَجِّلْ</div><div class="r">Не откладывай садаку на завтра</div><div class="h" id="handle"></div></div>
   </div>
 </div>
+<script src="timing.js"></script>
 <script>
 // ---------- configuration ----------
 const HANDLE = '';               // e.g. '@sadaqa_brand' — shown on the end card when set
@@ -389,7 +390,17 @@ function cam(sceneId, k, cx=540, cy=960) {
   g.setAttribute('transform', `translate(${cx},${cy}) scale(${k}) translate(${-cx},${-cy})`);
 }
 
-function render(t) {
+function mapT(tr) {
+  const K = window.KNOTS; if (!K) return tr;
+  for (let i = 0; i < K.length - 1; i++) {
+    const [r0, d0] = K[i], [r1, d1] = K[i + 1];
+    if (tr <= r1) return d0 + (tr - r0) * (d1 - d0) / (r1 - r0);
+  }
+  const [r, d] = K[K.length - 1]; return d + (tr - r);
+}
+
+function render(tr) {
+  const t = mapT(tr);
   // scene visibility with 0.8 s cross-dissolves
   for (const sc of SCENES) {
     const a = ramp(t, sc.s - 0.4, sc.s + 0.4), b = 1 - ramp(t, sc.e - 0.4, sc.e + 0.4);
@@ -509,7 +520,8 @@ function render(t) {
   // text cues: fade + blur in, fade out
   CUES.forEach((c, i) => {
     const el = $('cue' + i);
-    const a = ramp(t, c.s, c.s + 0.55), b = 1 - ramp(t, c.e - 0.4, c.e);
+    const [cs, ce, tt] = window.CUE_REAL ? [...window.CUE_REAL[i], tr] : [c.s, c.e, t];
+    const a = ramp(tt, cs, cs + 0.55), b = 1 - ramp(tt, ce - 0.4, ce);
     const v = a * b;
     el.style.opacity = v.toFixed(3);
     el.style.transform = `translateY(${(1 - a) * 16}px)`;
@@ -529,7 +541,7 @@ function render(t) {
 }
 
 build();
-window.DURATION = DURATION;
+window.DURATION = window.TOTAL || DURATION;
 window.render = render;
 window.ready = document.fonts.ready.then(() => { render(0); return true; });
 </script>
