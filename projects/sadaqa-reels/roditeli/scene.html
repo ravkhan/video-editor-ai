@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>صدقة — «Садака за родителей»</title>
+<link rel="stylesheet" href="../common/base.css"></head>
+<body><div id="stage"><svg id="svg" viewBox="0 0 1080 1920" width="1080" height="1920" xmlns="http://www.w3.org/2000/svg"></svg>
+<div id="scrim"></div><div id="cues"></div><div id="wm"><img src="../common/logo-badge.png" alt=""></div>
+<div id="outro"><img src="../common/logo.jpg" alt=""><div class="tag"><div class="a"></div><div class="r"></div></div></div></div>
+<script src="timing.js"></script>
+<script src="../common/engine.js"></script>
+<script>
+// «Садака за родителей»: Sa'd ibn Ubada's garden, and the three deeds that do not end.
+function stars(n, y1 = 1100) { let s = ''; for (let i = 0; i < n; i++) s += `<circle class="st" data-p="${(rnd() * 6).toFixed(2)}" cx="${(rnd() * 1080).toFixed(0)}" cy="${(rnd() * y1).toFixed(0)}" r="${(0.8 + rnd() * 2.2).toFixed(1)}" fill="#fff"/>`; return s; }
+const twinkle = (sc, lt) => document.querySelectorAll(`#s${sc} .st`).forEach(s => op(s, 0.35 + 0.65 * Math.abs(Math.sin(lt * 1.2 + +s.dataset.p))));
+const TASBIH = (() => { let s = ''; for (let i = 0; i < 33; i++) { const a = i / 33 * Math.PI * 2; s += `<circle cx="${(Math.cos(a) * 46).toFixed(1)}" cy="${(Math.sin(a) * 22).toFixed(1)}" r="6" fill="${i % 11 ? '#7a4a2c' : C.gold}"/>`; } return s + `<path d="M0,22 L-6,48 L6,48 Z" fill="${C.gold}"/>`; })();
+// three medallions: water (sadaqa jariya), book (knowledge), hands in dua (righteous child)
+const ICON_WATER = `<path d="M0,-58 C26,-20 40,0 40,20 C40,44 22,60 0,60 C-22,60 -40,44 -40,20 C-40,0 -26,-20 0,-58 Z" fill="#7cc6d8"/><path d="M-16,22 C-16,36 -8,44 4,46" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round" opacity=".7"/>`;
+const ICON_BOOK = `<path d="M0,-30 C-24,-44 -54,-44 -70,-38 L-70,40 C-54,34 -24,34 0,48 Z" fill="#f6efe0"/><path d="M0,-30 C24,-44 54,-44 70,-38 L70,40 C54,34 24,34 0,48 Z" fill="#ece3cf"/>
+  <path d="M0,-30 L0,48" stroke="${C.gold3}" stroke-width="3"/>${[-16, -2, 12, 26].map(y => `<path d="M-58,${y - 4} C-40,${y - 9} -20,${y - 9} -10,${y - 2} M10,${y - 2} C20,${y - 9} 40,${y - 9} 58,${y - 4}" stroke="#b9a782" stroke-width="3" fill="none"/>`).join('')}`;
+// open palm facing the viewer, fingers up, wrist at 0,0; thumb to the right (mirror with scale(-1,1))
+const PALM = (skin = '#c8956d', line = '#a87552') => `<g>
+  ${[[-45, 104], [-15, 122], [15, 118], [45, 96]].map(([x, h]) => `<rect x="${x - 14}" y="${-120 - h + 14}" width="28" height="${h}" rx="14" fill="${skin}"/>`).join('')}
+  <path d="M-60,-120 L60,-120 C64,-70 58,-30 40,0 L-40,0 C-58,-30 -64,-70 -60,-120 Z" fill="${skin}"/>
+  <rect x="46" y="-118" width="26" height="86" rx="13" fill="${skin}" transform="rotate(32 52 -40)"/>
+  <path d="M-36,-60 C-10,-46 14,-48 36,-66" stroke="${line}" stroke-width="4" fill="none" opacity=".6"/>
+  <path d="M-30,-90 C-6,-82 18,-84 40,-96" stroke="${line}" stroke-width="3" fill="none" opacity=".45"/></g>`;
+const DUA_HANDS = `<g><g transform="translate(-78,0) rotate(-6)">${PALM()}<rect x="-46" y="-4" width="92" height="130" fill="#f7f2e8"/></g>
+  <g transform="translate(78,0) rotate(6) scale(-1,1)">${PALM()}<rect x="-46" y="-4" width="92" height="130" fill="#f7f2e8"/></g></g>`;
+const ICON_DUA = `<g transform="translate(0,46) scale(.32)">${DUA_HANDS}</g>`;
+const medallion = (id, icon, label) => `<g id="${id}" opacity="0"><circle r="160" fill="url(#glowG)" opacity=".55"/><path d="${star8(118, 92)}" fill="#1b2a48" stroke="${C.gold}" stroke-width="5"/>
+  <circle r="78" fill="#22345a"/>${icon}<text y="170" text-anchor="middle" font-family="Lora" font-size="34" fill="#f6e7bf">${label}</text></g>`;
+
+const V = {
+  defs: `
+    <linearGradient id="dusk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a2f5a"/><stop offset=".55" stop-color="#b0647a"/><stop offset="1" stop-color="#f2a96b"/></linearGradient>
+    <linearGradient id="roomG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b2d36"/><stop offset="1" stop-color="#22191f"/></linearGradient>
+    <linearGradient id="rainSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b3350"/><stop offset="1" stop-color="#55607e"/></linearGradient>
+    <linearGradient id="goldHour" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6d79a"/><stop offset=".6" stop-color="#eeb36a"/><stop offset="1" stop-color="#d9894a"/></linearGradient>
+    <linearGradient id="eveSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#16203e"/><stop offset=".6" stop-color="#4a3e6a"/><stop offset="1" stop-color="#d98a5e"/></linearGradient>
+    <linearGradient id="nightG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0c1431"/><stop offset="1" stop-color="#2a3560"/></linearGradient>
+    <linearGradient id="medDay" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fc3df"/><stop offset=".6" stop-color="#d9e8ea"/><stop offset="1" stop-color="#f7e8c8"/></linearGradient>
+    <radialGradient id="lampG"><stop offset="0" stop-color="#ffd98a" stop-opacity=".9"/><stop offset="1" stop-color="#ffd98a" stop-opacity="0"/></radialGradient>`,
+  scenes: [
+    { len: 6, // an empty armchair by the window at dusk
+      build: () => `<rect width="1080" height="1920" fill="url(#roomG)"/>
+        <g transform="translate(540,880)"><rect x="-300" y="-360" width="600" height="620" rx="300" ry="300" fill="url(#dusk)"/>
+          <path d="M-300,-60 L300,-60 M0,-360 L0,260" stroke="#2a2026" stroke-width="16"/>
+          <rect x="-300" y="-360" width="600" height="620" rx="300" ry="300" fill="none" stroke="#4a3a40" stroke-width="22"/>
+          <g transform="translate(150,-200)"><circle r="34" fill="#fbf1d0"/><circle cx="14" cy="-6" r="29" fill="#8e5f7c"/></g></g>
+        <rect y="1150" width="1080" height="20" fill="#4a3a40"/>
+        <circle id="lamp1" cx="860" cy="1180" r="420" fill="url(#lampG)" opacity=".5"/>
+        <g transform="translate(860,1440)"><rect x="-8" y="-240" width="16" height="240" fill="#6b5640"/><path d="M-70,-240 L70,-240 L50,-330 L-50,-330 Z" fill="#e8c88a"/></g>
+        <g transform="translate(420,1640)"><path d="M-200,0 L-200,-260 C-200,-330 200,-330 200,-260 L200,0 Z" fill="#5e3f3a"/>
+          <rect x="-250" y="-170" width="80" height="200" rx="30" fill="#6e4a44"/><rect x="170" y="-170" width="80" height="200" rx="30" fill="#6e4a44"/>
+          <rect x="-200" y="-90" width="400" height="90" rx="20" fill="#7a524b"/><rect x="-220" y="0" width="20" height="40" fill="#3b2a26"/><rect x="200" y="0" width="20" height="40" fill="#3b2a26"/></g>
+        <g transform="translate(760,1560)"><rect x="-90" y="0" width="180" height="16" fill="#6b5640"/><rect x="-70" y="16" width="12" height="100" fill="#5a4634"/><rect x="58" y="16" width="12" height="100" fill="#5a4634"/>
+          <g transform="translate(-30,0)"><path d="M-26,-54 L26,-54 L20,0 L-20,0 Z" fill="#f1e8d8"/><path id="steam1" d="M-6,-64 C-18,-90 6,-104 -6,-130 M10,-64 C-2,-90 22,-104 10,-130" stroke="#f1e8d8" stroke-width="4" fill="none" opacity=".5"/></g>
+          <g transform="translate(50,-6)">${TASBIH}</g></g>`,
+      anim(lt, L) {
+        cam(1, lerp(1.0, 1.08, smooth(lt / L)), 540, 1300);
+        op($('steam1'), 0.45 * (1 - ramp(lt, 1, L))); setT($('steam1'), `translate(0,${-lt * 6})`);
+        op($('lamp1'), 0.45 + 0.05 * Math.sin(lt * 3));
+      } },
+    { len: 6, // rain on the window, a photo of two silhouettes on the sill
+      build: () => {
+        let drops = ''; for (let i = 0; i < 40; i++) drops += `<g class="dr" data-x="${(120 + rnd() * 840).toFixed(0)}" data-y="${(300 + rnd() * 900).toFixed(0)}" data-v="${(40 + rnd() * 160).toFixed(0)}"><ellipse rx="${(4 + rnd() * 5).toFixed(1)}" ry="${(7 + rnd() * 6).toFixed(1)}" fill="#cfd8ec" opacity=".55"/></g>`;
+        let lights = ''; for (let i = 0; i < 18; i++) lights += `<circle cx="${(rnd() * 1080).toFixed(0)}" cy="${(800 + rnd() * 400).toFixed(0)}" r="${(20 + rnd() * 40).toFixed(0)}" fill="${['#f2c77a', '#e88c6a', '#9fb7e8'][i % 3]}" opacity=".22" filter="url(#blur20)"/>`;
+        return `<rect width="1080" height="1920" fill="url(#rainSky)"/>${lights}${drops}
+          <rect y="1300" width="1080" height="640" fill="#2a2234"/><rect y="1300" width="1080" height="18" fill="#4a3e52"/>
+          <g transform="translate(540,1300) rotate(-3)"><rect x="-170" y="-300" width="340" height="300" rx="8" fill="#c9a46a"/><rect x="-148" y="-278" width="296" height="256" fill="#e9dcc2"/>
+            <rect x="-148" y="-278" width="296" height="256" fill="#d8c39a" opacity=".5"/>
+            <g transform="translate(-50,-22)">${figure('#6b5848', 0.52)}</g><g transform="translate(55,-22)">${figure('#6b5848', 0.46, '', false)}</g>
+            <path d="M-20,-300 L0,-330 L20,-300" stroke="#8a6a3a" stroke-width="4" fill="none"/></g>
+          <circle id="g2" cx="540" cy="1150" r="300" fill="url(#glowG)" opacity=".25"/>`;
+      },
+      anim(lt, L) {
+        cam(2, lerp(1.06, 1.0, smooth(lt / L)), 540, 1150);
+        document.querySelectorAll('#s2 .dr').forEach(d => setT(d, `translate(${d.dataset.x},${(+d.dataset.y + lt * +d.dataset.v) % 1400 + 200})`));
+        op($('g2'), 0.2 + 0.08 * Math.sin(lt * 1.6));
+      } },
+    { len: 9, // Sa'd's palm garden at golden hour
+      build: () => {
+        let p = '';
+        [[140, 1260, .45], [330, 1240, .4], [760, 1240, .42], [940, 1255, .46], [60, 1420, .7], [250, 1460, .78], [830, 1450, .76], [1020, 1430, .7], [540, 1300, .5]].forEach(([x, y, s], i) => p += `<g class="pg" data-i="${i}" transform="translate(${x},${y}) scale(${s})">${palmTree('p3' + i, 520, ['#3d7a4c', '#4c8f5a'], ['#7a5232', '#6d482b'])}</g>`);
+        return `<rect width="1080" height="1920" fill="url(#goldHour)"/><circle cx="540" cy="1040" r="160" fill="#fff2c8"/><circle cx="540" cy="1040" r="520" fill="url(#glowG)" opacity=".7"/>
+          <path d="M-40,1250 Q300,1220 600,1260 T1120,1240 L1120,1960 L-40,1960 Z" fill="#c9935a"/>
+          ${p}<rect y="1520" width="1080" height="420" fill="#b37c46"/>
+          ${[0, 1, 2, 3, 4].map(i => `<path d="M${-40 + i * 270},1940 L540,1520" stroke="#9c6a3a" stroke-width="3" opacity=".5"/>`).join('')}`;
+      },
+      anim(lt, L) {
+        cam(3, lerp(1.0, 1.07, smooth(lt / L)), 540, 1250);
+        document.querySelectorAll('#s3 .frond').forEach((f, i) => setT(f, `rotate(${+f.dataset.a + Math.sin(lt * 1.2 + i * 0.7) * 2.5})`));
+      } },
+    { len: 6, // the garden given: light rises from it into the evening sky
+      build: () => {
+        let p = ''; [[140, 1300, .45], [330, 1280, .4], [760, 1280, .42], [940, 1300, .46], [540, 1340, .5]].forEach(([x, y, s]) => p += `<g transform="translate(${x},${y}) scale(${s})">${palmTree('', 520, ['#1d2238', '#262b44'], ['#1d2238', '#232842'])}</g>`);
+        let pt = ''; for (let i = 0; i < 60; i++) pt += `<circle class="lp" data-x="${(100 + rnd() * 880).toFixed(0)}" data-d="${(rnd() * 3).toFixed(2)}" data-w="${(rnd() * 6).toFixed(2)}" r="${(3 + rnd() * 5).toFixed(1)}" fill="#ffe39a"/>`;
+        return `<rect width="1080" height="1920" fill="url(#eveSky)"/>${stars(60, 800)}
+          <g id="star4" transform="translate(540,520)"><circle r="200" fill="url(#glowG)"/><path d="${star8(30, 14)}" fill="#fff6d6"/></g>
+          <circle id="gl4" cx="540" cy="1250" r="520" fill="url(#glowG)" opacity="0"/>${p}<rect y="1340" width="1080" height="600" fill="#1a1d30"/>${pt}`;
+      },
+      anim(lt, L) {
+        cam(4, lerp(1.05, 1.0, smooth(lt / L)), 540, 1100);
+        twinkle(4, lt);
+        op($('gl4'), ramp(lt, 0.2, 1.6) * 0.8);
+        document.querySelectorAll('#s4 .lp').forEach(p => { const k = ((lt - +p.dataset.d) / 3); const q = k - Math.floor(k); const on = lt > +p.dataset.d;
+          const x0 = +p.dataset.x; p.setAttribute('cx', lerp(x0, 540, q * q).toFixed(0)); p.setAttribute('cy', lerp(1300, 540, q).toFixed(0)); p.setAttribute('cx', (+p.getAttribute('cx') + Math.sin(lt * 2 + +p.dataset.w) * 12).toFixed(0)); op(p, on ? Math.sin(Math.PI * q) : 0); });
+        setT($('star4'), `translate(540,520) scale(${1 + 0.6 * ramp(lt, 1, L)})`);
+      } },
+    { len: 11, // three deeds that do not end
+      build: () => `<rect width="1080" height="1920" fill="url(#nightG)"/>${stars(110, 1900)}
+        <path d="M540,1010 L250,1410 M540,1010 L830,1410 M250,1410 L830,1410" stroke="${C.gold}" stroke-width="2" opacity=".35"/>
+        <g transform="translate(540,1000)">${medallion('m1', ICON_WATER, 'Садака джария')}</g>
+        <g transform="translate(250,1400)">${medallion('m2', ICON_BOOK, 'Полезное знание')}</g>
+        <g transform="translate(830,1400)">${medallion('m3', ICON_DUA, 'Праведный ребёнок')}</g>`,
+      anim(lt, L) {
+        cam(5, lerp(1.04, 1.0, smooth(lt / L)), 540, 1200);
+        twinkle(5, lt);
+        [['m1', 4.2], ['m2', 5.8], ['m3', 7.4]].forEach(([id, t0], i) => { const k = ramp(lt, t0, t0 + 0.8); op($(id), k);
+          setT($(id), `scale(${lerp(0.6, 1, k) * (1 + 0.02 * Math.sin(lt * 2 + i))}) rotate(${(1 - k) * -30})`); });
+      } },
+    { len: 5, // you can be that child: hands raised, light rising
+      build: () => {
+        let pt = ''; for (let i = 0; i < 40; i++) pt += `<circle class="lp" data-x="${(380 + rnd() * 320).toFixed(0)}" data-d="${(rnd() * 2.5).toFixed(2)}" r="${(3 + rnd() * 4).toFixed(1)}" fill="#ffe39a"/>`;
+        return `<rect width="1080" height="1920" fill="url(#nightG)"/>${stars(120, 1300)}
+          <g transform="translate(760,520)"><circle r="56" fill="#fbf1d0"/><circle cx="24" cy="-10" r="48" fill="#121b3a"/></g>
+          <circle cx="540" cy="1450" r="420" fill="url(#glowG)" opacity=".45"/>${pt}
+          <g transform="translate(540,1560) scale(1.9)">${DUA_HANDS}</g>`;
+      },
+      anim(lt, L) {
+        cam(6, lerp(1.0, 1.08, smooth(lt / L)), 540, 1500);
+        twinkle(6, lt);
+        document.querySelectorAll('#s6 .lp').forEach(p => { const k = ((lt - +p.dataset.d) / 2.5); const q = k - Math.floor(k);
+          p.setAttribute('cx', (+p.dataset.x + Math.sin(lt * 2 + q * 6) * 14).toFixed(0)); p.setAttribute('cy', lerp(1450, 500, q).toFixed(0)); op(p, lt > +p.dataset.d ? Math.sin(Math.PI * q) : 0); });
+      } },
+    { len: 7, // Medina: water given on their behalf
+      build: () => {
+        let umbs = ''; [[120, 1520, 320], [960, 1530, 320]].forEach(([x, y, w], i) => umbs += `<g transform="translate(${x},${y})">${umbrella(w, 420, 'u7' + i)}</g>`);
+        return `<rect width="1080" height="1920" fill="url(#medDay)"/>
+          <g transform="translate(540,1000)"><rect x="-26" y="-330" width="52" height="420" fill="#efe7d6"/><path d="M-26,-330 L0,-420 L26,-330 Z" fill="#cfc2a6"/></g>
+          <path d="M640,1080 C640,960 800,960 800,1080 Z" fill="#2f8a5b"/><rect x="716" y="934" width="8" height="30" fill="${C.gold}"/>
+          <rect y="1080" width="1080" height="200" fill="#f1e8d6"/><rect y="1270" width="1080" height="700" fill="#e9dcc2"/>${umbs}
+          <g transform="translate(300,1640)"><g stroke="#b5ab98" stroke-width="5">${figure('#fbfaf6', 1.05)}</g></g>
+          <g id="give7">${handSide('#efe8da')}<g transform="translate(-70,-8)">${waterBottle(1.7)}</g></g>`;
+      },
+      anim(lt, L) {
+        cam(7, lerp(1.06, 1.0, smooth(lt / L)), 540, 1400);
+        for (let i = 0; i < 2; i++) document.querySelector(`#u7${i} .canopy`).setAttribute('transform', `scale(${lerp(0.2, 1, ramp(lt, 0.3 + i * 0.4, 2.2 + i * 0.4))},1)`);
+        const r = ramp(lt, 0.8, 2.8); setT($('give7'), `translate(${lerp(1400, 700, r)},${1380 - Math.sin(lt * 1.4) * 4}) scale(.9)`);
+      } },
+  ],
+  cues: [
+    { ru: 'Мы часто вспоминаем родителей…<br>когда их уже нет рядом' },
+    { ru: 'Хочется сказать им ещё хоть слово.<br>Хоть что-то для них сделать' },
+    { ar: 'يَا رَسُولَ اللَّهِ، إِنَّ أُمِّي تُوُفِّيَتْ، أَيَنْفَعُهَا شَيْءٌ إِنْ تَصَدَّقْتُ بِهِ عَنْهَا؟ قَالَ: نَعَمْ', ru: 'Саад ибн Убада спросил: «О Посланник Аллаха, моя мать умерла. Будет ли ей польза, если я дам садаку за неё?» Он ответил: «Да»', src: 'Хадис, аль-Бухари' },
+    { ru: 'И тогда Саад отдал свой финиковый сад как садаку за мать', src: 'аль-Бухари' },
+    { ar: 'إِذَا مَاتَ الْإِنْسَانُ انْقَطَعَ عَنْهُ عَمَلُهُ إِلَّا مِنْ ثَلَاثَةٍ', ru: '«Когда человек умирает, его дела прекращаются, кроме трёх: продолжающейся садаки, полезного знания и праведного ребёнка, который молится за него»', src: 'Хадис, Муслим' },
+    { ru: 'Ты можешь стать для них<br>этим праведным ребёнком' },
+    { ru: 'Сегодня твоя садака за родителей может напоить паломников у Мечети Пророка' },
+  ],
+  outroLen: 4,
+  tag: { ar: 'رَبِّ ارْحَمْهُمَا', ru: 'Сделай садаку за родителей' },
+};
+startVideo(V);
+</script></body></html>
