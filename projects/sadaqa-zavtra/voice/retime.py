@@ -5,8 +5,8 @@ dur = [float(subprocess.check_output(['ffprobe', '-v', 'error', '-show_entries',
        os.path.join(here, f't{i}.wav')])) for i in range(1, 10)]
 D = [0, 6, 12, 17, 24, 30, 36, 44, 49, 54]          # design-time scene boundaries in scene.html
 lead = [0.5, 0.5, 0.4, 0.5, 0.5, 0.5, 0.5, 0.5, 1.2]  # pause before each line
-MIN = 4.5                                            # shortest a scene may get
-newdur = [round(max(MIN, lead[i] + dur[i] + 0.8), 2) for i in range(9)]
+MIN = 4.8                                            # shortest a scene may get
+newdur = [round(max(MIN, lead[i] + dur[i] + 0.9), 2) for i in range(9)]
 R = [0.0]
 for d in newdur: R.append(round(R[-1] + d, 2))
 cue_scenes = [0, 1, 3, 4, 5, 6, 7]
