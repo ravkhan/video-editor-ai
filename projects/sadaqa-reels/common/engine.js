@@ -54,7 +54,7 @@ function mapT(tr) {
 function startVideo(V) {
   const D = [0]; V.scenes.forEach(s => D.push(D[D.length - 1] + s.len));
   const OUT = D[D.length - 1];
-  $('svg').innerHTML = `<defs>${COMMON_DEFS}${V.defs || ''}</defs>` +
+  $('svg').innerHTML = `<defs>${COMMON_DEFS}${PROPS_DEFS}${V.defs || ''}</defs>` +
     V.scenes.map((s, i) => `<g id="s${i + 1}"><g class="cam">${s.build()}</g></g>`).join('');
   $('cues').innerHTML = V.cues.map((c, i) => c ? `<div class="cue" id="cue${i}">${c.ar ? `<div class="ar">${c.ar}</div>` : ''}<div class="ru">${c.ru}</div>${c.src ? `<div class="src">${c.src}</div>` : ''}</div>` : '').join('');
   document.querySelector('#outro .a').textContent = V.tag.ar;
@@ -93,3 +93,31 @@ function startVideo(V) {
   window.render = render;
   window.ready = document.fonts.ready.then(() => { render(0); return true; });
 }
+
+// ---------- shared props (added for later reels) ----------
+// open hand seen from the side, palm up, fingertips to the left, sleeve to the right
+function handSide(sleeve = '#f7f2e8') {
+  return `<g><path d="M170,-60 L620,-150 L640,120 L190,90 Z" fill="${sleeve}"/>
+  <path d="M200,60 C90,95 -110,95 -215,45 C-262,22 -275,-18 -255,-52 C-245,-68 -226,-66 -222,-48 C-214,-24 -196,-8 -160,-2
+           C-60,14 50,12 110,-10 C118,-40 112,-78 96,-104 C86,-122 104,-134 120,-122 C152,-98 176,-62 196,-50 Z" fill="#c8956d"/>
+  <path d="M-200,40 C-120,70 60,74 180,44" stroke="#a87552" stroke-width="5" fill="none" opacity=".55"/></g>`;
+}
+function dateFruit(s = 1) {
+  return `<g transform="scale(${s})"><ellipse rx="46" ry="64" fill="url(#dateFruitG)"/><ellipse cx="-14" cy="-22" rx="11" ry="26" fill="#d98a52" opacity=".55"/>
+  <path d="M-6,-62 q6,-14 16,-16" stroke="#c9a46a" stroke-width="6" fill="none" stroke-linecap="round"/></g>`;
+}
+function waterBottle(s = 1) {
+  return `<g transform="scale(${s})"><rect x="-26" y="-120" width="52" height="120" rx="14" fill="#cfeef6" stroke="#8cc6d6" stroke-width="3"/>
+  <rect x="-26" y="-80" width="52" height="34" fill="${C.green2}"/><rect x="-12" y="-138" width="24" height="20" rx="4" fill="#2f7fa0"/>
+  <path d="M-14,-108 L-14,-90" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".7"/></g>`;
+}
+// palm tree, base at 0,0; fronds open by `open` (0..1) in anim via setT on .frond
+function palmTree(id, trunkH = 520, frondCol = ['#2f7d4f', '#3d9460'], trunkCol = ['#8a5a35', '#7b4f2e']) {
+  let fr = '';
+  [-160, -130, -100, -70, -40, -10, 20, 50, 80, 110, 140].forEach((a, i) => fr += `<g class="frond" data-a="${a}" transform="rotate(${a})"><path d="M0,0 C60,-40 170,-40 300,30 C180,-10 70,0 0,14 Z" fill="${frondCol[i % 2]}"/>
+    ${[60, 110, 160, 210, 250].map(x => `<path d="M${x},${-14 + x * 0.04} l26,${i % 2 ? 26 : -26}" stroke="${frondCol[i % 2]}" stroke-width="7" stroke-linecap="round"/>`).join('')}</g>`);
+  let trunk = ''; const n = Math.round(trunkH / 40);
+  for (let k = 0; k < n; k++) trunk += `<path d="M${-30 + k * 0.6},${-k * 40} L${30 - k * 0.6},${-k * 40} L${26 - k * 0.6},${-k * 40 - 44} L${-26 + k * 0.6},${-k * 40 - 44} Z" fill="${trunkCol[k % 2]}"/>`;
+  return `<g id="${id}"><g class="trunk">${trunk}</g><g class="crown" transform="translate(0,${-n * 40 - 10})">${fr}</g></g>`;
+}
+const PROPS_DEFS = `<radialGradient id="dateFruitG" cx=".4" cy=".35"><stop offset="0" stop-color="#b5582b"/><stop offset=".6" stop-color="#6e2c12"/><stop offset="1" stop-color="#3d1608"/></radialGradient>`;
