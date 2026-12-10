@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>صدقة — «Завтра я дам садаку»</title>
+<style>
+  @font-face { font-family: Amiri; src: url(fonts/amiri-arabic-700-normal.woff2) format('woff2'); font-weight: 700; }
+  @font-face { font-family: Amiri; src: url(fonts/amiri-arabic-400-normal.woff2) format('woff2'); font-weight: 400; }
+  @font-face { font-family: Lora; src: url(fonts/lora-cyrillic-400-normal.woff2) format('woff2'); font-weight: 400; }
+  @font-face { font-family: Lora; src: url(fonts/lora-cyrillic-600-normal.woff2) format('woff2'); font-weight: 600; }
+  @font-face { font-family: Lora; src: url(fonts/lora-cyrillic-400-italic.woff2) format('woff2'); font-weight: 400; font-style: italic; }
+  html, body { margin: 0; padding: 0; background: #000; }
+  #stage { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: #05080d; }
+  svg { position: absolute; inset: 0; }
+  .cue { position: absolute; left: 70px; right: 70px; top: 230px; text-align: center; opacity: 0; will-change: opacity, transform, filter; }
+  .cue .ar { font-family: Amiri; font-weight: 700; font-size: 62px; line-height: 1.55; color: #f3ede3; direction: rtl;
+             text-shadow: 0 2px 10px rgba(0,0,0,.55), 0 0 24px rgba(212,169,79,.25); }
+  .cue .ru { font-family: Lora; font-weight: 400; font-size: 38px; line-height: 1.38; color: #f3ede3; margin-top: 18px;
+             text-shadow: 0 2px 8px rgba(0,0,0,.6); }
+  .cue .src { font-family: Lora; font-style: italic; font-size: 25px; color: #e2bf6e; margin-top: 14px; letter-spacing: .5px;
+              text-shadow: 0 2px 6px rgba(0,0,0,.6); }
+  #wm { position: absolute; left: 0; right: 0; bottom: 92px; text-align: center; font-family: Lora; font-weight: 600;
+        font-size: 22px; letter-spacing: 5px; color: #e2bf6e; opacity: .8; text-shadow: 0 1px 3px rgba(0,0,0,.9), 0 0 12px rgba(0,0,0,.6); }
+  #wm .arw { font-family: Amiri; font-weight: 700; font-size: 34px; letter-spacing: 0; display: block; margin-bottom: 2px; color: #f3ede3; }
+  #outro { position: absolute; inset: 0; background: radial-gradient(circle at 50% 42%, #f8f5ee 0%, #f3efe6 55%, #ebe4d5 100%); opacity: 0; }
+  #outro img { position: absolute; left: 90px; top: 380px; width: 900px; height: 900px; }
+  #outro .tag { position: absolute; left: 0; right: 0; top: 1360px; text-align: center; opacity: 0; }
+  #outro .tag .a { font-family: Amiri; font-weight: 700; font-size: 66px; color: #b8893a; direction: rtl; }
+  #outro .tag .r { font-family: Lora; font-weight: 600; font-size: 46px; color: #0b3d2e; margin-top: 6px; }
+  #outro .tag .h { font-family: Lora; font-weight: 600; font-size: 32px; color: #b8893a; margin-top: 26px; letter-spacing: 2px; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <svg id="svg" viewBox="0 0 1080 1920" width="1080" height="1920" xmlns="http://www.w3.org/2000/svg"></svg>
+  <div id="cues"></div>
+  <div id="wm"><span class="arw">صدقة</span>ВАША САДАКА НА СВЯТЫХ ЗЕМЛЯХ</div>
+  <div id="outro">
+    <img src="logo.jpg" alt="">
+    <div class="tag"><div class="a">لَا تُؤَجِّلْ</div><div class="r">Не откладывай садаку на завтра</div><div class="h" id="handle"></div></div>
+  </div>
+</div>
+<script>
+// ---------- configuration ----------
+const HANDLE = '';               // e.g. '@sadaqa_brand' — shown on the end card when set
+const DURATION = 54;
+
+const C = { gold:'#d4a94f', gold2:'#f0d28a', cream:'#f3ede3', green:'#0b3d2e', green2:'#13603f',
+            skin:'#c8956d', mask:'#2a2624', wood:'#5b3a27', wood2:'#4a2f20' };
+
+// ---------- text cues (seconds) ----------
+const CUES = [
+  { s:0.6,  e:5.6,  ar:'وَيَقُولُ: غَدًا…', ru:'Он говорит себе: «Завтра…»' },
+  { s:6.6,  e:11.6, ar:'غَدًا أَتَصَدَّقُ', ru:'«Завтра я дам садаку»' },
+  { s:17.6, e:23.6, ar:'﴿وَأَنفِقُوا مِن مَّا رَزَقْنَاكُم مِّن قَبْلِ أَن يَأْتِيَ أَحَدَكُمُ الْمَوْتُ',
+    ru:'«Расходуйте из того, чем Мы вас наделили, прежде чем к кому-либо из вас явится смерть…»', src:'Сура «аль-Мунафикун», 63:10' },
+  { s:24.4, e:29.6, ar:'فَيَقُولَ رَبِّ لَوْلَا أَخَّرْتَنِي إِلَىٰ أَجَلٍ قَرِيبٍ فَأَصَّدَّقَ﴾',
+    ru:'«…и он скажет: „Господи! Если бы Ты отсрочил мне до близкого срока, я раздал бы милостыню“»', src:'Сура «аль-Мунафикун», 63:10' },
+  { s:30.6, e:35.6, ar:'مَا نَقَصَتْ صَدَقَةٌ مِنْ مَالٍ', ru:'«Садака не уменьшает имущества»', src:'Хадис, Муслим' },
+  { s:36.6, e:43.4, ar:'أَفْضَلُ الصَّدَقَةِ سَقْيُ الْمَاءِ', ru:'«Лучшая садака — напоить водой»', src:'Хадис, Ибн Маджа, Ахмад' },
+  { s:44.4, e:48.9, ar:'﴿مَّثَلُ الَّذِينَ يُنفِقُونَ أَمْوَالَهُمْ فِي سَبِيلِ اللَّهِ كَمَثَلِ حَبَّةٍ أَنبَتَتْ سَبْعَ سَنَابِلَ﴾',
+    ru:'«Расходующие своё имущество на пути Аллаха подобны зерну, из которого выросло семь колосьев»', src:'Сура «аль-Бакара», 2:261' },
+];
+
+// ---------- scenes (seconds) ----------
+const SCENES = [
+  { id:'s1', s:0,  e:6  },  // night bedroom, swipes the notification away
+  { id:'s2', s:6,  e:12 },  // street, walks past the poor man
+  { id:'s3', s:12, e:17 },  // excuses: later / when I have more / tomorrow
+  { id:'s4', s:17, e:24 },  // candle goes out
+  { id:'s5', s:24, e:30 },  // beams of light, lowered head
+  { id:'s6', s:30, e:36 },  // dawn, sends the sadaqa
+  { id:'s7', s:36, e:44 },  // Medina, water and dates for pilgrims
+  { id:'s8', s:44, e:49 },  // Prophet's Mosque at sunset
+];
+const OUTRO_S = 49;
+
+// ---------- helpers ----------
+const clamp = (x, a=0, b=1) => Math.min(b, Math.max(a, x));
+const smooth = x => { x = clamp(x); return x*x*(3-2*x); };
+const lerp = (a, b, k) => a + (b - a) * k;
+const ramp = (t, a, b) => smooth((t - a) / (b - a));
+const $ = id => document.getElementById(id);
+
+// A faceless man. Feet at (0,0); about 580 units tall standing.
+function man({ id='', bisht=C.green2, thobe='#efe6d6', scarf='#f6f2ea', trim=C.gold, pose='stand', back=false, mask=C.mask }) {
+  const seated = pose === 'phone' || pose === 'beg' || pose === 'pray';
+  const top = seated ? -330 : -420;           // shoulder line
+  const head = top - 10;
+  let body = '';
+  // feet
+  body += `<ellipse cx="-30" cy="-6" rx="32" ry="12" fill="#2b1d16"/><ellipse cx="30" cy="-6" rx="32" ry="12" fill="#2b1d16"/>`;
+  if (seated) {
+    // lap / knees towards the viewer
+    body += `<path d="M-72,${top} Q-92,-170 -98,-120 L-104,-60 Q-104,-10 -60,-10 L60,-10 Q104,-10 104,-60 L98,-120 Q92,-170 72,${top} Z" fill="${thobe}"/>`;
+    body += `<path d="M-80,${top-4} Q-118,-200 -118,-70 L-52,-70 Q-40,-200 -20,${top-2} Z" fill="${bisht}"/>`;
+    body += `<path d="M80,${top-4} Q118,-200 118,-70 L52,-70 Q40,-200 20,${top-2} Z" fill="${bisht}"/>`;
+    body += `<path d="M-20,${top-2} Q-40,-200 -52,-70" stroke="${trim}" stroke-width="6" fill="none"/>`;
+    body += `<path d="M20,${top-2} Q40,-200 52,-70" stroke="${trim}" stroke-width="6" fill="none"/>`;
+    body += `<path d="M-96,-118 Q0,-96 96,-118" stroke="rgba(0,0,0,.12)" stroke-width="4" fill="none"/>`;
+  } else {
+    body += `<path d="M-70,${top} Q-95,-200 -86,-12 L86,-12 Q95,-200 70,${top} Z" fill="${thobe}"/>`;
+    body += `<path d="M-80,${top-4} Q-124,-220 -112,-40 L-42,-40 Q-30,-250 -20,${top-2} Z" fill="${bisht}"/>`;
+    body += `<path d="M80,${top-4} Q124,-220 112,-40 L42,-40 Q30,-250 20,${top-2} Z" fill="${bisht}"/>`;
+    if (!back) {
+      body += `<path d="M-20,${top-2} Q-30,-250 -42,-40" stroke="${trim}" stroke-width="6" fill="none"/>`;
+      body += `<path d="M20,${top-2} Q30,-250 42,-40" stroke="${trim}" stroke-width="6" fill="none"/>`;
+    } else {
+      body += `<path d="M-60,${top} Q0,${top+30} 60,${top} L112,-40 L-112,-40 Z" fill="${bisht}"/>`;
+      body += `<path d="M-6,${top+20} L-10,-40 M6,${top+20} L10,-40" stroke="rgba(0,0,0,.15)" stroke-width="3"/>`;
+    }
+  }
+  // arms
+  const sh = top + 12;
+  const sleeve = (x1, y1, x2, y2, hx, hy) =>
+    `<path d="M${x1-24},${y1} Q${(x1+x2)/2-30},${(y1+y2)/2} ${x2-20},${y2} L${x2+20},${y2+6} Q${(x1+x2)/2+30},${(y1+y2)/2+10} ${x1+24},${y1+10} Z" fill="${bisht}"/>` +
+    `<circle cx="${hx}" cy="${hy}" r="17" fill="${C.skin}"/>`;
+  let arms = '';
+  if (pose === 'stand' || back) {
+    arms += sleeve(-84, sh, -104, sh+210, -100, sh+232) + sleeve(84, sh, 104, sh+210, 100, sh+232);
+  } else if (pose === 'phone') {
+    arms += sleeve(-84, sh, -30, sh+150, -22, sh+150) + sleeve(84, sh, 30, sh+150, 22, sh+150);
+    arms += `<rect x="-26" y="${sh+70}" width="52" height="84" rx="9" fill="#1b2433"/>`;
+    arms += `<rect id="${id}scr" x="-21" y="${sh+76}" width="42" height="70" rx="6" fill="#bfe3ff"/>`;
+  } else if (pose === 'beg') {
+    arms += sleeve(-84, sh, -96, sh+190, -92, sh+212);
+    arms += `<g id="${id}arm">${sleeve(84, sh, 190, sh+120, 214, sh+122)}<path d="M200,${sh+106} q16,-8 30,4" stroke="${C.skin}" stroke-width="8" fill="none"/></g>`;
+  } else if (pose === 'reachR') {
+    arms += sleeve(-84, sh, -104, sh+210, -100, sh+232);
+    arms += `<g id="${id}arm">${sleeve(84, sh, 200, sh+130, 222, sh+132)}</g>`;
+  } else if (pose === 'reachL') {
+    arms += sleeve(84, sh, 104, sh+210, 100, sh+232);
+    arms += `<g id="${id}arm">${sleeve(-84, sh, -200, sh+130, -222, sh+132)}</g>`;
+  } else if (pose === 'pray') {
+    arms += sleeve(-84, sh, -60, sh+190, -58, sh+204) + sleeve(84, sh, 60, sh+190, 58, sh+204);
+  }
+  // head
+  let hd = `<g id="${id}head">`;
+  hd += `<path d="M-74,${head} Q-86,${head-150} 0,${head-168} Q86,${head-150} 74,${head} Q40,${head+28} 0,${head+22} Q-40,${head+28} -74,${head} Z" fill="${scarf}"/>`;
+  if (!back) {
+    const cy = head - 78;
+    hd += `<ellipse cx="0" cy="${cy}" rx="38" ry="48" fill="${C.skin}"/>`;
+    hd += `<path d="M-40,${cy+2} Q0,${cy+18} 40,${cy+2} L38,${cy+36} Q0,${cy+64} -38,${cy+36} Z" fill="${mask}"/>`;
+    hd += `<ellipse cx="0" cy="${cy}" rx="44" ry="54" fill="none" stroke="${scarf}" stroke-width="10"/>`;
+    hd += `<circle cx="-16" cy="${cy-12}" r="12" fill="none" stroke="#1d1d1d" stroke-width="3.5"/><circle cx="16" cy="${cy-12}" r="12" fill="none" stroke="#1d1d1d" stroke-width="3.5"/><path d="M-4,${cy-12} h8" stroke="#1d1d1d" stroke-width="3"/>`;
+  } else {
+    hd += `<path d="M-60,${head-10} Q0,${head+60} 60,${head-10} L66,${head+70} Q0,${head+100} -66,${head+70} Z" fill="${scarf}"/>`;
+  }
+  hd += `<path d="M-70,${head-110} Q0,${head-150} 70,${head-110}" stroke="rgba(0,0,0,.08)" stroke-width="5" fill="none"/>`;
+  hd += `</g>`;
+  return `<g id="${id}">${body}${arms}${hd}</g>`;
+}
+
+// Prophet's Mosque umbrella, like the logo. Base of the pole at (0,0).
+function umbrella(w, poleH, id='') {
+  const h = w * 0.42, n = 8;
+  let top = `M${-w/2},0`;
+  for (let i = 0; i < n; i++) {
+    const x1 = -w/2 + (i + 0.5) * w / n, x2 = -w/2 + (i + 1) * w / n;
+    top += ` Q${x1},${-14} ${x2},0`;
+  }
+  const canopy = `${top} C${w*0.28},${h*0.18} ${w*0.06},${h*0.62} 10,${h} L-10,${h} C${-w*0.06},${h*0.62} ${-w*0.28},${h*0.18} ${-w/2},0 Z`;
+  let ribs = '';
+  for (let i = 0; i <= n; i++) {
+    const x = -w/2 + i * w / n;
+    ribs += `<path d="M0,${h} Q${x*0.35},${h*0.35} ${x},0" stroke="rgba(120,100,70,.22)" stroke-width="2.5" fill="none"/>`;
+  }
+  return `<g id="${id}"><g transform="translate(0,${-poleH-h})"><g class="canopy">` +
+    `<path d="${canopy}" fill="url(#umbG)"/>${ribs}</g>` +
+    `<rect x="-9" y="${h-4}" width="18" height="34" rx="3" fill="${C.gold}"/><rect x="-5" y="${h+6}" width="10" height="16" fill="${C.green}"/>` +
+    `<rect x="-6" y="${h+30}" width="12" height="${poleH-30}" fill="url(#poleG)"/>` +
+    `<path d="M-18,${h+poleH} L18,${h+poleH} L12,${h+poleH-18} L-12,${h+poleH-18} Z" fill="#b8893a"/></g></g>`;
+}
+
+function bedroom(k, dawn) {
+  const wallTop = dawn ? '#3a4566' : '#1a2c47', wallBot = dawn ? '#7d6a66' : '#0e1a2b';
+  return `
+  <defs>
+    <linearGradient id="wall${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${wallTop}"/><stop offset="1" stop-color="${wallBot}"/></linearGradient>
+    <radialGradient id="lamp${k}"><stop offset="0" stop-color="#ffd98a" stop-opacity=".75"/><stop offset="1" stop-color="#ffd98a" stop-opacity="0"/></radialGradient>
+    <radialGradient id="scrG${k}"><stop offset="0" stop-color="#cfe8ff" stop-opacity=".55"/><stop offset="1" stop-color="#cfe8ff" stop-opacity="0"/></radialGradient>
+    <linearGradient id="sky${k}" x1="0" y1="0" x2="0" y2="1">${dawn
+      ? '<stop offset="0" stop-color="#6d7fa8"/><stop offset=".55" stop-color="#f2b36b"/><stop offset="1" stop-color="#f9dfa6"/>'
+      : '<stop offset="0" stop-color="#0a1322"/><stop offset="1" stop-color="#1b2c48"/>'}</linearGradient>
+    <linearGradient id="shaft${k}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd49a" stop-opacity=".35"/><stop offset="1" stop-color="#ffd49a" stop-opacity="0"/></linearGradient>
+    <linearGradient id="curt${k}" x1="0" x2="1"><stop offset="0" stop-color="#e9dcc0"/><stop offset=".5" stop-color="#f6eedc"/><stop offset="1" stop-color="#d9c9a8"/></linearGradient>
+  </defs>
+  <rect width="1080" height="1420" fill="url(#wall${k})"/>
+  <path d="M230,1420 L230,720 Q230,470 560,470 Q890,470 890,720 L890,1420 Z" fill="rgba(0,0,0,.14)"/>
+  <rect x="40" y="520" width="150" height="420" rx="8" fill="url(#sky${k})" stroke="#2b2a2e" stroke-width="10"/>
+  ${dawn ? '<circle cx="115" cy="860" r="46" fill="#ffe7b0"/>' : '<circle cx="128" cy="612" r="26" fill="#f3e9c8"/><circle cx="140" cy="604" r="24" fill="#0f1a2c"/>'}
+  <path d="M115,520 V940 M40,730 H190" stroke="#2b2a2e" stroke-width="7"/>
+  <rect x="6" y="470" width="78" height="760" fill="url(#curt${k})"/><path d="M26,480 V1225 M52,480 V1225" stroke="rgba(0,0,0,.07)" stroke-width="5"/>
+  <rect x="410" y="580" width="270" height="180" fill="#2b2420" stroke="#6b4a2f" stroke-width="12"/>
+  <rect x="416" y="586" width="258" height="168" fill="${dawn ? '#c9a27a' : '#3e4a5c'}"/>
+  <path d="M416,720 Q480,650 560,690 Q620,640 674,700 L674,754 L416,754 Z" fill="${dawn ? '#7f6a4c' : '#2a3140'}"/>
+  ${dawn ? `<polygon id="${k}shaft" points="190,540 190,940 700,1900 1080,1900 1080,1500" fill="url(#shaft${k})"/>` : ''}
+  <rect y="1400" width="1080" height="520" fill="${dawn ? '#4a3c36' : '#2f2926'}"/>
+  <ellipse cx="560" cy="1560" rx="420" ry="80" fill="${dawn ? '#5b2f2f' : '#3d2424'}" opacity=".8"/>
+  <rect x="250" y="930" width="580" height="340" rx="44" fill="${C.wood}"/>
+  <rect x="290" y="970" width="500" height="250" rx="26" fill="none" stroke="${C.wood2}" stroke-width="8"/>
+  <rect x="226" y="1170" width="628" height="125" rx="30" fill="#efe6d6"/>
+  <ellipse cx="390" cy="1168" rx="96" ry="34" fill="#f8f2e6"/><ellipse cx="690" cy="1168" rx="96" ry="34" fill="#f8f2e6"/>
+  <path d="M480,1200 L860,1200 Q872,1260 860,1336 L480,1336 Q470,1260 480,1200 Z" fill="${C.green}"/>
+  <path d="M480,1214 L860,1214" stroke="${C.gold}" stroke-width="5"/>
+  <rect x="226" y="1290" width="628" height="70" rx="12" fill="${C.wood2}"/>
+  <rect x="246" y="1358" width="22" height="50" fill="${C.wood2}"/><rect x="812" y="1358" width="22" height="50" fill="${C.wood2}"/>
+  <rect x="60" y="1150" width="150" height="190" rx="8" fill="${C.wood}"/><path d="M70,1245 H200" stroke="${C.wood2}" stroke-width="5"/><circle cx="135" cy="1200" r="6" fill="${C.gold}"/><circle cx="135" cy="1292" r="6" fill="${C.gold}"/>
+  <circle id="${k}glow" cx="135" cy="1075" r="300" fill="url(#lamp${k})" opacity="${dawn ? 0 : 1}"/>
+  <rect x="128" y="1080" width="14" height="70" fill="#8a6a2e"/><path d="M95,1110 L175,1110 L160,1040 L110,1040 Z" fill="${dawn ? '#cfb27a' : '#f2cf78'}"/>
+  <rect x="870" y="1150" width="150" height="190" rx="8" fill="${C.wood}"/><path d="M880,1245 H1010" stroke="${C.wood2}" stroke-width="5"/><circle cx="945" cy="1200" r="6" fill="${C.gold}"/><circle cx="945" cy="1292" r="6" fill="${C.gold}"/>
+  <rect x="893" y="1122" width="104" height="28" rx="3" fill="${C.green2}"/><rect x="899" y="1127" width="92" height="18" fill="none" stroke="${C.gold}" stroke-width="2.5"/>
+  <rect x="40" y="1600" width="170" height="46" rx="23" fill="#8b2d2d"/><path d="M60,1623 l12,-12 l12,12 l-12,12z M100,1623 l12,-12 l12,12 l-12,12z M140,1623 l12,-12 l12,12 l-12,12z M180,1623 l8,-8 l8,8 l-8,8z" fill="${C.gold}"/>
+  <circle id="${k}phoneGlow" cx="540" cy="1100" r="190" fill="url(#scrG${k})"/>
+  <g id="${k}hero" transform="translate(540,1430) scale(1.08)">${man({ id: k + 'm', pose: 'phone' })}</g>`;
+}
+
+function build() {
+  const svg = $('svg');
+  let out = `<defs>
+    <linearGradient id="scrim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#05080e" stop-opacity=".62"/><stop offset="1" stop-color="#05080e" stop-opacity="0"/></linearGradient>
+    <linearGradient id="umbG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffdf7"/><stop offset="1" stop-color="#d8cfbd"/></linearGradient>
+    <linearGradient id="poleG" x1="0" x2="1"><stop offset="0" stop-color="#b8893a"/><stop offset=".5" stop-color="#f0d28a"/><stop offset="1" stop-color="#a8792e"/></linearGradient>
+    <radialGradient id="vign" cx=".5" cy=".5" r=".75"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".55"/></radialGradient>
+    <radialGradient id="flameG" cx=".5" cy=".7" r=".6"><stop offset="0" stop-color="#fffbe6"/><stop offset=".45" stop-color="#ffd36b"/><stop offset="1" stop-color="#e0782c"/></radialGradient>
+    <radialGradient id="candleGlow"><stop offset="0" stop-color="#ffcf73" stop-opacity=".55"/><stop offset="1" stop-color="#ffcf73" stop-opacity="0"/></radialGradient>
+    <radialGradient id="darkBg" cx=".5" cy=".55" r=".8"><stop offset="0" stop-color="#18233a"/><stop offset="1" stop-color="#05080e"/></radialGradient>
+    <linearGradient id="beam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dfe6f2" stop-opacity=".34"/><stop offset="1" stop-color="#dfe6f2" stop-opacity="0"/></linearGradient>
+    <linearGradient id="streetSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fb4c8"/><stop offset="1" stop-color="#f6e2b8"/></linearGradient>
+    <pattern id="lattice" width="28" height="28" patternUnits="userSpaceOnUse"><rect width="28" height="28" fill="#7a4f2e"/><path d="M14,0 L28,14 L14,28 L0,14 Z" fill="none" stroke="#4f321c" stroke-width="3"/><circle cx="14" cy="14" r="3" fill="#ffcf85" opacity=".55"/></pattern>
+    <linearGradient id="medSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1e3556"/><stop offset=".55" stop-color="#9fb2c4"/><stop offset="1" stop-color="#f3dcb0"/></linearGradient>
+    <linearGradient id="domeG" x1="0" x2="1"><stop offset="0" stop-color="#1f6a47"/><stop offset=".45" stop-color="#3f9a6c"/><stop offset="1" stop-color="#175338"/></linearGradient>
+    <linearGradient id="sunsetSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#17203a"/><stop offset=".35" stop-color="#4a3b63"/><stop offset=".62" stop-color="#c96d6b"/><stop offset=".85" stop-color="#f2a65a"/><stop offset="1" stop-color="#f8cf86"/></linearGradient>
+    <radialGradient id="sunG"><stop offset="0" stop-color="#ffe2a0" stop-opacity=".9"/><stop offset="1" stop-color="#ffe2a0" stop-opacity="0"/></radialGradient>
+    <radialGradient id="partG"><stop offset="0" stop-color="#fff3c4"/><stop offset=".4" stop-color="#f0d28a"/><stop offset="1" stop-color="#d4a94f" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="1080" height="1920" fill="#05080d"/>`;
+
+  // Scene 1 — night bedroom
+  out += `<g id="s1"><g class="cam">${bedroom('a', false)}
+    <g id="notif" transform="translate(290,700)">
+      <rect x="0" y="0" width="500" height="124" rx="24" fill="${C.cream}" stroke="${C.gold}" stroke-width="3"/>
+      <circle cx="56" cy="62" r="34" fill="${C.green}"/><path d="M36,50 Q56,44 76,50 Q60,58 58,80 L54,80 Q52,58 36,50Z" fill="${C.gold2}"/>
+      <text x="106" y="54" font-family="Lora" font-weight="600" font-size="26" fill="${C.green}">Садака на святых землях</text>
+      <text x="106" y="92" font-family="Lora" font-size="22" fill="#a77a2c">Передать сегодня →</text>
+    </g></g></g>`;
+
+  // Scene 2 — street in the morning
+  out += `<g id="s2"><g class="cam">
+    <rect width="1080" height="420" fill="url(#streetSky)"/>
+    <rect y="300" width="1080" height="1220" fill="#d9b88a"/>
+    ${Array.from({length:20}, (_, i) => `<path d="M0,${330+i*60} H1080" stroke="rgba(120,90,50,.13)" stroke-width="3"/>`).join('')}
+    <rect y="300" width="1080" height="30" fill="#c7a273"/>
+    <rect x="120" y="430" width="250" height="300" rx="6" fill="url(#lattice)" stroke="#5a3820" stroke-width="14"/>
+    <rect x="700" y="430" width="250" height="300" rx="6" fill="url(#lattice)" stroke="#5a3820" stroke-width="14"/>
+    <path d="M100,740 H390 L370,770 H120 Z M680,740 H970 L950,770 H700 Z" fill="#5a3820"/>
+    <path d="M460,1520 L460,1060 Q460,930 600,930 Q740,930 740,1060 L740,1520 Z" fill="#6b4428"/>
+    <path d="M490,1520 L490,1070 Q490,965 600,965 Q710,965 710,1070 L710,1520 Z" fill="#4c2f1b"/>
+    <path d="M600,965 V1520" stroke="#3a2414" stroke-width="5"/><circle cx="580" cy="1250" r="7" fill="${C.gold}"/><circle cx="620" cy="1250" r="7" fill="${C.gold}"/>
+    <path d="M900,900 h60 v12 h-30 v40" stroke="#2b2420" stroke-width="7" fill="none"/>
+    <path d="M908,952 h44 l-6,70 h-32 z" fill="#2b2420"/><rect x="914" y="960" width="32" height="54" fill="#f3d79a" opacity=".55"/>
+    <rect y="1500" width="1080" height="420" fill="#c9a678"/>
+    <rect y="1500" width="1080" height="26" fill="#a88758"/>
+    ${Array.from({length:7}, (_, i) => `<path d="M0,${1580+i*52} H1080" stroke="rgba(90,65,35,.18)" stroke-width="3"/>`).join('')}
+    ${Array.from({length:12}, (_, i) => `<path d="M${i*100+ (i%2)*50},1526 l${-30+i*6},400" stroke="rgba(90,65,35,.12)" stroke-width="3"/>`).join('')}
+    <ellipse cx="270" cy="1536" rx="130" ry="18" fill="rgba(0,0,0,.18)"/>
+    <g transform="translate(260,1530) scale(.95)">${man({ id:'old', pose:'beg', bisht:'#7d7a75', thobe:'#cfc8bb', scarf:'#e2dccf', trim:'#9a958c', mask:'#55504a' })}</g>
+    <ellipse cx="430" cy="1530" rx="40" ry="12" fill="#8a6a44"/>
+    <g id="walker"><g id="walkerIn">${man({ id:'w', pose:'stand' })}</g></g>
+  </g></g>`;
+
+  // Scene 3 — the excuses
+  const plates = [['لَاحِقًا','Потом'], ['عِنْدَمَا يَكْثُرُ الْمَالُ','Когда будет больше'], ['غَدًا','Завтра']];
+  out += `<g id="s3"><g class="cam"><rect width="1080" height="1920" fill="url(#darkBg)"/>
+    <g id="hg" transform="translate(230,1010)">
+      <circle r="92" fill="rgba(212,169,79,.08)" stroke="${C.gold}" stroke-width="2"/>
+      <path d="M-34,-52 H34 M-34,52 H34 M-28,-52 Q-28,-10 0,0 Q28,-10 28,-52 M-28,52 Q-28,10 0,0 Q28,10 28,52" stroke="${C.gold2}" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <path id="sandTop" d="M-18,-40 Q0,-12 18,-40 Z" fill="${C.gold}"/><path id="sandBot" d="M-22,46 Q0,22 22,46 Z" fill="${C.gold}"/>
+    </g>
+    ${plates.map((p, i) => `
+      <line id="ln${i}" x1="322" y1="1010" x2="322" y2="1010" stroke="${C.gold}" stroke-width="3" stroke-dasharray="4 12" stroke-linecap="round"/>
+      <g id="pl${i}" transform="translate(560,${790+i*220})">
+        <rect width="440" height="150" rx="20" fill="#0e1828" stroke="${C.gold}" stroke-width="2.5"/>
+        <rect x="0" y="22" width="7" height="106" rx="3" fill="#a3302f"/>
+        <text x="220" y="62" text-anchor="middle" font-family="Amiri" font-weight="700" font-size="36" fill="${C.gold2}" direction="rtl">${p[0]}</text>
+        <text x="220" y="116" text-anchor="middle" font-family="Lora" font-weight="600" font-size="38" fill="${C.cream}">${p[1]}</text>
+      </g>`).join('')}
+    <rect width="1080" height="1920" fill="url(#vign)"/></g></g>`;
+
+  // Scene 4 — the candle
+  out += `<g id="s4"><g class="cam"><rect width="1080" height="1920" fill="#06090f"/>
+    <circle id="cglow" cx="540" cy="1080" r="520" fill="url(#candleGlow)"/>
+    <ellipse cx="540" cy="1330" rx="170" ry="30" fill="#6e5424"/><ellipse cx="540" cy="1320" rx="150" ry="24" fill="#a8823a"/>
+    <rect x="496" y="1050" width="88" height="270" rx="8" fill="#efe4cc"/>
+    <path d="M496,1070 q10,40 0,70 M584,1066 q-8,30 0,50" stroke="#e2d4b5" stroke-width="10" fill="none" stroke-linecap="round"/>
+    <ellipse cx="540" cy="1052" rx="44" ry="10" fill="#e2d4b5"/>
+    <path d="M540,1052 v-22" stroke="#2a2018" stroke-width="5"/>
+    <g id="flame" transform="translate(540,1040)">
+      <path d="M0,-130 C46,-60 42,0 0,12 C-42,0 -46,-60 0,-130 Z" fill="url(#flameG)"/>
+      <path d="M0,-60 C16,-30 14,0 0,6 C-14,0 -16,-30 0,-60 Z" fill="#fffdf2" opacity=".9"/>
+    </g>
+    <g id="smoke" opacity="0">
+      <path d="M540,1028 q-24,-60 0,-120 q24,-60 0,-120 q-20,-50 6,-100" stroke="rgba(200,205,215,.35)" stroke-width="10" fill="none" stroke-linecap="round"/>
+      <path d="M546,1020 q30,-50 6,-110 q-22,-60 10,-110" stroke="rgba(200,205,215,.2)" stroke-width="7" fill="none" stroke-linecap="round"/>
+    </g>
+    <rect width="1080" height="1920" fill="url(#vign)"/></g></g>`;
+
+  // Scene 5 — beams of light, lowered head
+  out += `<g id="s5"><g class="cam"><rect width="1080" height="1920" fill="#04070c"/>
+    <g id="beams">
+      <polygon points="470,0 610,0 800,1920 280,1920" fill="url(#beam)"/>
+      <polygon points="300,0 360,0 420,1920 100,1920" fill="url(#beam)" opacity=".5"/>
+      <polygon points="720,0 780,0 980,1920 660,1920" fill="url(#beam)" opacity=".5"/>
+    </g>
+    <ellipse cx="540" cy="1600" rx="190" ry="26" fill="rgba(220,228,240,.12)"/>
+    <g transform="translate(540,1600) scale(1.05)">${man({ id:'lone', pose:'stand', back:true, bisht:'#5d6168', thobe:'#8a8e95', scarf:'#9a9ea6' })}</g>
+    <rect width="1080" height="1920" fill="url(#vign)"/></g></g>`;
+
+  // Scene 6 — dawn, the sadaqa is sent
+  out += `<g id="s6"><g class="cam">${bedroom('b', true)}
+    <circle id="btnPulse" cx="540" cy="1130" r="30" fill="none" stroke="${C.gold2}" stroke-width="6" opacity="0"/>
+    ${Array.from({length:16}, (_, i) => `<circle id="pt${i}" r="${10 + (i%3)*4}" fill="url(#partG)" opacity="0"/>`).join('')}
+    <circle id="winGlow" cx="115" cy="730" r="230" fill="url(#sunG)" opacity="0"/>
+  </g></g>`;
+
+  // Scene 7 — Medina: water and dates for pilgrims
+  out += `<g id="s7"><g class="cam">
+    <rect width="1080" height="1300" fill="url(#medSky)"/>
+    <rect x="130" y="470" width="50" height="760" fill="#e9dfcb"/><rect x="118" y="640" width="74" height="20" fill="#d6c8ad"/><rect x="118" y="860" width="74" height="20" fill="#d6c8ad"/>
+    <path d="M128,470 L155,360 L182,470 Z" fill="#e9dfcb"/><circle cx="155" cy="350" r="9" fill="${C.gold}"/>
+    <rect x="940" y="430" width="54" height="800" fill="#e9dfcb"/><rect x="926" y="610" width="82" height="22" fill="#d6c8ad"/><rect x="926" y="840" width="82" height="22" fill="#d6c8ad"/>
+    <path d="M938,430 L967,310 L996,430 Z" fill="#e9dfcb"/><circle cx="967" cy="300" r="10" fill="${C.gold}"/>
+    <path d="M610,880 Q610,690 760,670 Q910,690 910,880 Z" fill="url(#domeG)"/>
+    <path d="M760,670 v-60" stroke="${C.gold}" stroke-width="7"/><path d="M748,600 a14,14 0 1,0 24,0 a10,10 0 1,1 -24,0" fill="${C.gold}"/>
+    <rect x="590" y="870" width="340" height="40" fill="#e2d6bf"/>
+    <rect y="900" width="1080" height="330" fill="#ece2cf"/>
+    ${Array.from({length:9}, (_, i) => `<path d="M${30+i*118},1230 V1040 Q${30+i*118},970 ${80+i*118},970 Q${130+i*118},970 ${130+i*118},1040 V1230 Z" fill="#cdbfa6"/><path d="M${44+i*118},1230 V1048 Q${44+i*118},990 ${80+i*118},990 Q${116+i*118},990 ${116+i*118},1048 V1230 Z" fill="#f3c776" opacity=".7"/>`).join('')}
+    <rect y="900" width="1080" height="16" fill="#d6c8ad"/>
+    <rect y="1230" width="1080" height="690" fill="#efe9df"/>
+    ${Array.from({length:9}, (_, i) => `<path d="M0,${1260+i*i*9+i*30} H1080" stroke="rgba(150,140,120,.22)" stroke-width="2.5"/>`).join('')}
+    ${Array.from({length:13}, (_, i) => `<path d="M540,1230 L${-900+i*240},1920" stroke="rgba(150,140,120,.18)" stroke-width="2.5"/>`).join('')}
+    <g transform="translate(110,1330) scale(.42)">${man({ id:'bp1', pose:'stand', bisht:'#f4f1ea', thobe:'#fbf9f4', scarf:'#ffffff', trim:'#e6e0d4' })}</g>
+    <g transform="translate(980,1320) scale(.4)">${man({ id:'bp2', pose:'stand', bisht:'#f4f1ea', thobe:'#fbf9f4', scarf:'#ffffff', trim:'#e6e0d4' })}</g>
+    <g id="u1" transform="translate(250,1300)">${umbrella(470, 560)}</g>
+    <g id="u2" transform="translate(860,1290)">${umbrella(500, 600)}</g>
+    <rect x="160" y="1560" width="160" height="90" rx="8" fill="#2f6f8f"/>
+    ${Array.from({length:5}, (_, i) => `<rect x="${172+i*29}" y="1508" width="22" height="64" rx="8" fill="#bfe2f2" stroke="#8cc2da" stroke-width="2"/><rect x="${175+i*29}" y="1500" width="16" height="12" rx="3" fill="#2f6f8f"/>`).join('')}
+    <g transform="translate(450,1690) scale(.95)">${man({ id:'vol', pose:'reachR', bisht:C.green2, thobe:'#efe6d6', scarf:'#f6f2ea' })}</g>
+    <g transform="translate(560,1600)"><ellipse cx="0" cy="0" rx="70" ry="18" fill="#b8893a"/>${Array.from({length:7}, (_, i) => `<ellipse cx="${-44+i*15}" cy="${-8 + (i%2)*6}" rx="9" ry="6" fill="#5a2e1a"/>`).join('')}</g>
+    <g transform="translate(790,1710) scale(.95)">${man({ id:'pil1', pose:'reachL', bisht:'#f4f1ea', thobe:'#fbf9f4', scarf:'#ffffff', trim:'#e6e0d4' })}</g>
+    <g transform="translate(985,1760) scale(.9)">${man({ id:'pil2', pose:'reachL', bisht:'#f4f1ea', thobe:'#fbf9f4', scarf:'#ffffff', trim:'#e6e0d4' })}</g>
+    <g id="bottle1"><rect x="-11" y="-32" width="22" height="64" rx="8" fill="#bfe2f2" stroke="#8cc2da" stroke-width="2"/><rect x="-8" y="-40" width="16" height="12" rx="3" fill="#2f6f8f"/></g>
+    <g id="bottle2"><rect x="-11" y="-32" width="22" height="64" rx="8" fill="#bfe2f2" stroke="#8cc2da" stroke-width="2"/><rect x="-8" y="-40" width="16" height="12" rx="3" fill="#2f6f8f"/></g>
+  </g></g>`;
+
+  // Scene 8 — the Prophet's Mosque at sunset
+  out += `<g id="s8"><g class="cam">
+    <rect width="1080" height="1500" fill="url(#sunsetSky)"/>
+    <circle cx="540" cy="960" r="460" fill="url(#sunG)" opacity=".7"/>
+    ${[150, 930].map((x, j) => `<rect x="${x-28}" y="420" width="56" height="700" fill="#e6c9a3"/><rect x="${x-44}" y="600" width="88" height="22" fill="#cfae84"/><rect x="${x-44}" y="830" width="88" height="22" fill="#cfae84"/><path d="M${x-30},420 L${x},290 L${x+30},420 Z" fill="#e6c9a3"/><circle cx="${x}" cy="280" r="10" fill="${C.gold}"/>${[0,1,2,3].map(k => `<rect class="mlight" x="${x-6}" y="${470+k*170}" width="12" height="40" rx="5" fill="#ffd27a"/>`).join('')}`).join('')}
+    <path d="M300,1000 Q300,700 540,670 Q780,700 780,1000 Z" fill="url(#domeG)"/>
+    <path d="M540,670 v-80" stroke="${C.gold}" stroke-width="8"/><path d="M526,582 a16,16 0 1,0 28,0 a12,12 0 1,1 -28,0" fill="${C.gold}"/>
+    <rect x="280" y="990" width="520" height="40" fill="#cfae84"/>
+    <rect y="1020" width="1080" height="440" fill="#e0bf98"/>
+    <rect y="1020" width="1080" height="440" fill="#5b3a4a" opacity=".25"/>
+    ${Array.from({length:9}, (_, i) => `<path class="arch" d="M${30+i*118},1440 V1150 Q${30+i*118},1080 ${80+i*118},1080 Q${130+i*118},1080 ${130+i*118},1150 V1440 Z" fill="#8a6e5a"/>`).join('')}
+    <rect y="1450" width="1080" height="470" fill="#4d3a3e"/>
+    ${Array.from({length:6}, (_, i) => `<path d="M0,${1480+i*i*10+i*28} H1080" stroke="rgba(255,210,150,.08)" stroke-width="3"/>`).join('')}
+    ${[120, 400, 680, 960].map((x, i) => `<g class="u8" transform="translate(${x},1560)">${umbrella(250, 300)}</g>`).join('')}
+    <g id="walkers8">
+      <g transform="translate(300,1800) scale(.5)">${man({ id:'p81', pose:'stand', back:true, bisht:'#f4f1ea', thobe:'#fbf9f4', scarf:'#ffffff', trim:'#e6e0d4' })}</g>
+      <g transform="translate(760,1840) scale(.55)">${man({ id:'p82', pose:'stand', back:true, bisht:C.green2, thobe:'#efe6d6', scarf:'#f6f2ea' })}</g>
+    </g>
+    <rect width="1080" height="1920" fill="url(#vign)" opacity=".6"/>
+  </g></g>`;
+
+  out += `<rect id="scrimR" width="1080" height="820" fill="url(#scrim)"/>`;
+  svg.innerHTML = out;
+
+  const cues = $('cues');
+  cues.innerHTML = CUES.map((c, i) => `<div class="cue" id="cue${i}"><div class="ar">${c.ar}</div><div class="ru">${c.ru}</div>${c.src ? `<div class="src">${c.src}</div>` : ''}</div>`).join('');
+  if (HANDLE) $('handle').textContent = HANDLE;
+}
+
+function setT(el, tr) { if (el) el.setAttribute('transform', tr); }
+function op(el, v) { if (el) el.setAttribute('opacity', v.toFixed(3)); }
+function cam(sceneId, k, cx=540, cy=960) {
+  const g = document.querySelector(`#${sceneId} .cam`);
+  g.setAttribute('transform', `translate(${cx},${cy}) scale(${k}) translate(${-cx},${-cy})`);
+}
+
+function render(t) {
+  // scene visibility with 0.8 s cross-dissolves
+  for (const sc of SCENES) {
+    const a = ramp(t, sc.s - 0.4, sc.s + 0.4), b = 1 - ramp(t, sc.e - 0.4, sc.e + 0.4);
+    const v = sc.s === 0 ? b : a * b;
+    const el = $(sc.id);
+    el.setAttribute('opacity', v.toFixed(3));
+    el.style.display = v > 0.001 ? '' : 'none';
+  }
+
+  // Scene 1
+  { const lt = t - 0;
+    cam('s1', lerp(1.0, 1.06, smooth(lt / 6)), 540, 1100);
+    op($('aglow'), 0.85 + 0.15 * Math.sin(lt * 7) * Math.sin(lt * 3.1));
+    op($('aphoneGlow'), 0.8 + 0.2 * Math.sin(lt * 5));
+    const pin = ramp(lt, 1.4, 1.9), out = ramp(lt, 3.9, 4.5);
+    const n = $('notif');
+    n.setAttribute('transform', `translate(${290 + out * 760},${700 - (1 - pin) * 30}) scale(${lerp(0.7, 1, pin)})`);
+    op(n, pin * (1 - out));
+    setT($('amhead'), `translate(0,${pin * 6 * (1 - out)})`);
+  }
+  // Scene 2
+  { const lt = t - 6;
+    cam('s2', lerp(1.04, 1.0, smooth(lt / 6)));
+    // walk, slowing down next to the old man, then walking on
+    const p = lt < 2.2 ? lerp(-160, 470, lt / 2.2) : lt < 3.4 ? lerp(470, 560, smooth((lt - 2.2) / 1.2)) : lerp(560, 1260, (lt - 3.4) / 2.6);
+    const moving = lt < 2.2 || lt > 3.4 ? 1 : 0.25;
+    setT($('walker'), `translate(${p},1600) scale(1.02)`);
+    setT($('walkerIn'), `translate(0,${-Math.abs(Math.sin(lt * 6.5)) * 10 * moving}) rotate(${Math.sin(lt * 6.5) * 1.5 * moving})`);
+    setT($('whead'), `rotate(${lt > 2.4 && lt < 3.4 ? -6 * Math.sin(Math.PI * (lt - 2.4)) : 0} 0 -500)`);
+    setT($('oldarm'), `rotate(${ramp(lt, 4.2, 5.0) * 38} 84 -318)`);
+  }
+  // Scene 3
+  { const lt = t - 12;
+    cam('s3', lerp(1.0, 1.04, smooth(lt / 5)));
+    op($('hg'), ramp(lt, 0.1, 0.7));
+    setT($('hg'), `translate(230,1010) rotate(${ramp(lt, 3.6, 4.3) * 180})`);
+    for (let i = 0; i < 3; i++) {
+      const a = ramp(lt, 0.7 + i * 0.85, 1.2 + i * 0.85);
+      const ln = $('ln' + i), ty = 790 + i * 220 + 75;
+      ln.setAttribute('x2', lerp(322, 560, a)); ln.setAttribute('y2', lerp(1010, ty, a));
+      const f = ramp(lt, 3.9 + i * 0.2, 4.5 + i * 0.2);
+      op(ln, (1 - f * 0.85));
+      const pl = $('pl' + i), pa = ramp(lt, 1.0 + i * 0.85, 1.5 + i * 0.85);
+      pl.setAttribute('transform', `translate(${560 + (1 - pa) * 40},${790 + i * 220})`);
+      op(pl, pa * (1 - f * 0.8));
+    }
+  }
+  // Scene 4
+  { const lt = t - 17;
+    cam('s4', lerp(1.08, 1.0, smooth(lt / 7)), 540, 1100);
+    const off = ramp(lt, 5.4, 5.9);
+    const fl = 1 + 0.06 * Math.sin(lt * 17) + 0.04 * Math.sin(lt * 29 + 1);
+    setT($('flame'), `translate(540,1040) rotate(${Math.sin(lt * 9) * 3}) scale(${(1 - off) * (1 - 0.1 * Math.sin(lt * 13))},${(1 - off) * fl})`);
+    op($('cglow'), (1 - off) * (0.85 + 0.15 * Math.sin(lt * 11)));
+    const sm = ramp(lt, 5.6, 6.0) * (1 - ramp(lt, 6.4, 7.2));
+    op($('smoke'), sm); setT($('smoke'), `translate(0,${-ramp(lt, 5.6, 7.2) * 80})`);
+  }
+  // Scene 5
+  { const lt = t - 24;
+    cam('s5', lerp(1.1, 1.0, smooth(lt / 6)), 540, 1300);
+    op($('beams'), lerp(1, 0.35, smooth(lt / 6)) * (0.92 + 0.08 * Math.sin(lt * 2.3)));
+    setT($('lonehead'), `translate(0,${ramp(lt, 0.5, 2.5) * 18}) rotate(${ramp(lt, 0.5, 2.5) * 4} 0 -430)`);
+  }
+  // Scene 6
+  { const lt = t - 30;
+    cam('s6', lerp(1.0, 1.07, smooth(lt / 6)), 540, 1100);
+    const press = ramp(lt, 1.2, 1.5) * (1 - ramp(lt, 1.6, 2.4));
+    const bp = $('btnPulse');
+    bp.setAttribute('r', lerp(20, 120, ramp(lt, 1.4, 2.4))); op(bp, press);
+    setT($('bmscr').parentNode, `translate(0,${-press * 4})`);
+    $('bmscr').setAttribute('fill', lt > 1.4 ? '#f0d28a' : '#bfe3ff');
+    for (let i = 0; i < 16; i++) {
+      const p = clamp((lt - 1.6 - i * 0.12) / 1.6);
+      const x = (1 - p) * (1 - p) * 540 + 2 * (1 - p) * p * 330 + p * p * 115;
+      const y = (1 - p) * (1 - p) * 1110 + 2 * (1 - p) * p * 640 + p * p * 730;
+      const el = $('pt' + i);
+      el.setAttribute('cx', x + Math.sin(i * 1.7 + lt * 3) * 14); el.setAttribute('cy', y + Math.cos(i * 2.3 + lt * 3) * 14);
+      op(el, p > 0 && p < 1 ? Math.sin(Math.PI * p) : 0);
+    }
+    op($('winGlow'), ramp(lt, 2.8, 4.2) * (0.85 + 0.15 * Math.sin(lt * 4)));
+  }
+  // Scene 7
+  { const lt = t - 36;
+    const g = document.querySelector('#s7 .cam');
+    const k = lerp(1.06, 1.0, smooth(lt / 8)), dx = lerp(30, -30, smooth(lt / 8));
+    g.setAttribute('transform', `translate(540,1100) scale(${k}) translate(${-540 + dx},-1100)`);
+    setT($('u1'), `translate(250,1300) rotate(${Math.sin(lt * 1.3) * 0.7})`);
+    setT($('u2'), `translate(860,1290) rotate(${Math.sin(lt * 1.1 + 1) * 0.7})`);
+    // volunteer reaches towards each pilgrim in turn
+    const give1 = ramp(lt, 1.6, 2.6) * (1 - ramp(lt, 3.2, 3.8)), give2 = ramp(lt, 4.6, 5.6) * (1 - ramp(lt, 6.2, 6.8));
+    setT($('volarm'), `rotate(${30 - (give1 + give2) * 30} 84 -408)`);
+    setT($('pil1arm'), `rotate(${lerp(-26, 0, ramp(lt, 1.8, 2.8))} -84 -408)`);
+    setT($('pil2arm'), `rotate(${lerp(-26, 0, ramp(lt, 4.8, 5.8))} -84 -408)`);
+    // bottles travel from the crate to the volunteer's hand and on to the pilgrims
+    const path = (a, b, p) => [lerp(a[0], b[0], p), lerp(a[1], b[1], p) - Math.sin(Math.PI * p) * 40];
+    const b1 = lt < 1.6 ? path([201, 1540], [661, 1426], ramp(lt, 0.4, 1.6)) : path([661, 1426], [579, 1430], ramp(lt, 2.4, 3.2));
+    setT($('bottle1'), `translate(${b1[0]},${b1[1]})`); op($('bottle1'), ramp(lt, 0.3, 0.6));
+    const b2 = lt < 4.6 ? path([288, 1540], [661, 1426], ramp(lt, 3.6, 4.6)) : path([661, 1426], [785, 1490], ramp(lt, 5.4, 6.2));
+    setT($('bottle2'), `translate(${b2[0]},${b2[1]})`); op($('bottle2'), ramp(lt, 3.3, 3.6));
+  }
+  // Scene 8
+  { const lt = t - 44;
+    cam('s8', lerp(1.08, 1.0, smooth(lt / 5)), 540, 1100);
+    document.querySelectorAll('#s8 .arch').forEach((a, i) => {
+      const on = ramp(lt, 0.4 + Math.abs(i - 4) * 0.25, 0.9 + Math.abs(i - 4) * 0.25);
+      a.setAttribute('fill', on > 0.5 ? '#ffd27a' : '#8a6e5a'); a.setAttribute('opacity', (0.75 + 0.25 * on).toFixed(2));
+    });
+    document.querySelectorAll('#s8 .mlight').forEach((m, i) => op(m, ramp(lt, 0.8 + i * 0.15, 1.2 + i * 0.15)));
+    const fold = ramp(lt, 0.6, 3.6);
+    document.querySelectorAll('#s8 .u8 .canopy').forEach(c => c.setAttribute('transform', `scale(${lerp(1, 0.12, fold)},1)`));
+    setT($('walkers8'), `translate(0,${-lt * 12})`);
+  }
+
+  // top scrim behind the text (not on the end card)
+  op($('scrimR'), 1 - ramp(t, OUTRO_S - 0.4, OUTRO_S + 0.2));
+
+  // text cues: fade + blur in, fade out
+  CUES.forEach((c, i) => {
+    const el = $('cue' + i);
+    const a = ramp(t, c.s, c.s + 0.55), b = 1 - ramp(t, c.e - 0.4, c.e);
+    const v = a * b;
+    el.style.opacity = v.toFixed(3);
+    el.style.transform = `translateY(${(1 - a) * 16}px)`;
+    el.style.filter = `blur(${((1 - a) * 8).toFixed(2)}px)`;
+  });
+
+  // watermark and end card
+  const o = ramp(t, OUTRO_S - 0.2, OUTRO_S + 0.6);
+  $('wm').style.opacity = (0.8 * (1 - o)).toFixed(3);
+  const outro = $('outro');
+  outro.style.opacity = o.toFixed(3);
+  const li = ramp(t, OUTRO_S + 0.2, OUTRO_S + 1.4);
+  const img = outro.querySelector('img');
+  img.style.transform = `scale(${lerp(0.9, 1, li)})`; img.style.opacity = li.toFixed(3);
+  const tg = outro.querySelector('.tag'), ti = ramp(t, OUTRO_S + 1.4, OUTRO_S + 2.1);
+  tg.style.opacity = ti.toFixed(3); tg.style.transform = `translateY(${(1 - ti) * 18}px)`;
+}
+
+build();
+window.DURATION = DURATION;
+window.render = render;
+window.ready = document.fonts.ready.then(() => { render(0); return true; });
+</script>
+</body>
+</html>
