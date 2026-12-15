@@ -22,6 +22,7 @@ TTSDIR = os.environ.get("TTSDIR", "tts")
 AMB = os.environ.get("AMB", "1") == "1"   # clip ambience under the voice
 AMB_LUFS = float(os.environ.get("AMB_LUFS", -34))
 MUS_LUFS = float(os.environ.get("MUS_LUFS", -16))
+NOMUS = os.environ.get("NOMUS", "0") == "1"   # deliver without nasheed
 
 # Drive file ids -> what they show
 SOURCES = {
@@ -269,17 +270,25 @@ def build(v):
     fc.append("".join(f"[v{i}]" for i in range(j)) +
               f"amix=inputs={j}:normalize=0,apad,atrim=duration={total:.3f},"
               f"loudnorm=I=-15:TP=-2:LRA=9,aresample=48000,asplit=2[vo][vsc]")
-    fc.append(f"[{mus}:a]aresample=48000,atrim=duration={total:.3f},highpass=f=130,"
-              f"equalizer=f=900:t=q:w=1:g=5,equalizer=f=1800:t=q:w=1:g=2,loudnorm=I={MUS_LUFS}:TP=-3,aresample=48000,"
-              f"afade=t=in:d=1.2,afade=t=out:st={total - 2.6:.3f}:d=2.6[mu]")
-    fc.append("[mu][vsc]sidechaincompress=threshold=0.06:ratio=2:attack=20:release=400,asplit=2[duck][mstem]")
-    fc.append("[vo]asplit=2[vo][vstem]")
+    if NOMUS:
+        # no nasheed: the user adds their own
+        fc.append(f"[{mus}:a]anullsink")
+        fc.append("[vsc]anullsink")
+        fc.append("[vo]asplit=2[vo][vstem]")
+        fc.append(f"anullsrc=r=48000:cl=stereo,atrim=duration={total:.3f}[mstem]")
+        mixin = ["[vo]"]
+    else:
+        fc.append(f"[{mus}:a]aresample=48000,atrim=duration={total:.3f},highpass=f=130,"
+                  f"equalizer=f=900:t=q:w=1:g=5,equalizer=f=1800:t=q:w=1:g=2,loudnorm=I={MUS_LUFS}:TP=-3,aresample=48000,"
+                  f"afade=t=in:d=1.2,afade=t=out:st={total - 2.6:.3f}:d=2.6[mu]")
+        fc.append("[mu][vsc]sidechaincompress=threshold=0.06:ratio=2:attack=20:release=400,asplit=2[duck][mstem]")
+        fc.append("[vo]asplit=2[vo][vstem]")
+        mixin = ["[vo]", "[duck]"]
     if AMB:
         ins += ["-i", amb]
         fc.append(f"[{mus + 1}:a]loudnorm=I={AMB_LUFS}:TP=-9,aresample=48000[ambn]")
-        fc.append("[vo][duck][ambn]amix=inputs=3:normalize=0,loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000[aout]")
-    else:
-        fc.append("[vo][duck]amix=inputs=2:normalize=0,loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000[aout]")
+        mixin.append("[ambn]")
+    fc.append("".join(mixin) + f"amix=inputs={len(mixin)}:normalize=0,loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000[aout]")
 
     script = f"{vd}/filter.txt"
     open(script, "w").write(";\n".join(fc))
