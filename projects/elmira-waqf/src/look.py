@@ -38,8 +38,15 @@ def logo_block(size):
 </div>"""
 
 
+import os
+import base64
+LOGO = "data:image/jpeg;base64," + base64.b64encode(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "assets", "logo.jpg"), "rb").read()).decode()
+LOGO_BG = "#f3efe6"  # the logo's own background colour
+
+
 def badge():
-    return dict(w=200, h=200, html=f'<div style="padding:4px">{logo_block(192)}</div>')
+    # the user's original logo, unchanged, shown as a round badge (corners outside its ring masked)
+    return dict(w=210, h=210, html=f'<img src="{LOGO}" style="display:block;margin:5px;width:200px;height:200px;border-radius:50%;box-shadow:0 2px 10px rgba(0,0,0,.35)">')
 
 
 def plate(line1, line2):
@@ -53,6 +60,8 @@ def plate(line1, line2):
 
 
 def subtitle(text):
+    import re as _re
+    text = _re.sub(r"(\S*-\S+)", r'<span style="white-space:nowrap">\1</span>', text)
     text = text.replace("ﷺ", '<span style="font-family:Amiri;font-weight:400;color:#f0d68f;font-size:1.25em;text-shadow:0 2px 4px rgba(0,0,0,.9)">ﷺ</span>')
     return dict(w=W, h=330, html=f"""
 <div style="width:{W}px;height:330px;display:flex;justify-content:center;align-items:center;padding:0 70px">
@@ -74,17 +83,9 @@ def hadith_card(ar, ru, src):
  </div></div>""")
 
 
-def end_card(dua_ar, dua_ru):
-    star = """<svg viewBox="0 0 100 100" style="width:70px;height:70px"><g fill="none" stroke="#c9a24a" stroke-width="3">
-      <rect x="22" y="22" width="56" height="56"/><rect x="22" y="22" width="56" height="56" transform="rotate(45 50 50)"/></g></svg>"""
+def end_card(*_):
+    """Only the user's logo, exactly as supplied, on its own background colour. Nothing added."""
     return dict(w=W, h=H, html=f"""
-<div style="width:{W}px;height:{H}px;background:radial-gradient(circle at 50% 40%,#fbf6ea 0%,#f3e9d2 60%,#e9dcbc 100%);
-  display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative">
- <div style="position:absolute;inset:40px;border:2px solid rgba(201,162,74,.6);border-radius:28px"></div>
- <div style="position:absolute;inset:54px;border:1px solid rgba(201,162,74,.35);border-radius:20px"></div>
- {logo_block(560)}
- <div style="margin-top:70px">{star}</div>
- <div dir="rtl" style="font-family:Amiri;font-weight:700;color:var(--green);font-size:66px;margin-top:26px">{dua_ar}</div>
- <div style="font-family:Lora;font-style:italic;color:#7a6330;font-size:40px;margin-top:10px;text-align:center;padding:0 120px">{dua_ru}</div>
- <div style="font-family:Lora;font-weight:600;color:var(--green);font-size:34px;letter-spacing:2px;margin-top:70px">@vasha_sadaka</div>
+<div style="width:{W}px;height:{H}px;background:{LOGO_BG};display:flex;align-items:center;justify-content:center">
+ <img src="{LOGO}" style="width:1080px;height:1080px;display:block">
 </div>""")

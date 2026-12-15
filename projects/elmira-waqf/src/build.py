@@ -204,7 +204,7 @@ def build(v):
                 ov.append((p, start, end, 0, 190, 0.1))
     first_plate = next(s["T"] for s in scenes if s["sid"] == "stamp") + 0.3
     ov.append((plate, first_plate, end_T + 0.1, 0, 1365, 0.5))
-    ov.append((badge, 0.0, end_T + 0.2, (1080 - 200) // 2, 1530, 0.4))
+    ov.append((badge, 0.0, end_T + 0.2, (1080 - 210) // 2, 1525, 0.4))
     ov.append((endc, end_T, total + 1, 0, 0, XF))
     json.dump(specs, open(f"{vd}/spec.json", "w"), ensure_ascii=False)
     sh(["node", f"{HERE}/graphics.js", f"{vd}/spec.json"])
