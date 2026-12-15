@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Обложка 1080×1920. python3 cover.py <кадр.png> <out.jpg>"""
-import sys
+import os, sys
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 W, H = 1080, 1920
-SHIFT = 250                      # опускаем кадр, чтобы вывеска попала в сетку 3:4
+SHIFT = int(os.environ.get("SHIFT", 250))  # опускаем кадр, чтобы вывеска попала в сетку 3:4
 BLACK = "/usr/share/fonts/opentype/inter/InterDisplay-Black.otf"
 BOLD = "/usr/share/fonts/opentype/inter/InterDisplay-Bold.otf"
 YEL = (255, 216, 77)
