@@ -17,7 +17,11 @@ OUT = os.path.join(PROJ, "out")
 SRC_DIR = os.environ.get("SRC_DIR", "/tmp/claude-0/s/233211074567/scratchpad/drive_in")
 FPS = 30
 XF = 0.45          # dissolve length
-TEMPO = 1.04       # voice speed-up (user's natural pace)
+TEMPO = float(os.environ.get("TEMPO", 1.04))  # voice speed-up (1.0 = as generated)
+TTSDIR = os.environ.get("TTSDIR", "tts")
+AMB = os.environ.get("AMB", "1") == "1"   # clip ambience under the voice
+AMB_LUFS = float(os.environ.get("AMB_LUFS", -34))
+MUS_LUFS = float(os.environ.get("MUS_LUFS", -16))
 
 # Drive file ids -> what they show
 SOURCES = {
@@ -149,10 +153,10 @@ def build(v):
     cfg = VARIANTS[v]
     shots = SHOTS_G if v == "G" else SHOTS
     vd = f"{BUILD}/{v}"; os.makedirs(vd, exist_ok=True); os.makedirs(OUT, exist_ok=True)
-    lines = {L["sid"]: L for L in json.load(open(f"{BUILD}/tts/{v}/lines.json"))}
+    lines = {L["sid"]: L for L in json.load(open(f"{BUILD}/{TTSDIR}/{v}/lines.json"))}
     # voice files sped up to the natural pace
     for sid, L in lines.items():
-        sh(["ffmpeg", "-v", "error", "-y", "-i", f"{BUILD}/tts/{v}/{L['file']}",
+        sh(["ffmpeg", "-v", "error", "-y", "-i", f"{BUILD}/{TTSDIR}/{v}/{L['file']}",
             "-af", f"atempo={TEMPO}", f"{vd}/voice_{sid}.wav"])
         L["d"] = dur(f"{vd}/voice_{sid}.wav")
 
@@ -229,6 +233,25 @@ def build(v):
         last = f"m{i}"
     fc.append(f"[{last}]trim=duration={total:.3f},format=yuv420p[vout]")
 
+    # --- location ambience from the clips themselves (makes the voice feel recorded on site)
+    amb = f"{vd}/ambience.wav"
+    if AMB:
+        pieces = []
+        for k, sc in enumerate(scenes):
+            src, a, _ = shots[sc["sid"]][0]
+            pk = f"{vd}/amb_{k}.wav"
+            sh(["ffmpeg", "-v", "error", "-y", "-stream_loop", "-1", "-ss", f"{a:.3f}",
+                "-i", f"{SRC_DIR}/{SOURCES[src][0]}.mov", "-map", "0:a:0", "-t", f"{sc['D'] + XF:.3f}",
+                "-ac", "2", "-ar", "48000", pk])
+            pieces.append(pk)
+        ai = sum((["-i", p_] for p_ in pieces), [])
+        chain, last_a = [], "0:a"
+        for k in range(1, len(pieces)):
+            chain.append(f"[{last_a}][{k}:a]acrossfade=d={XF}:c1=tri:c2=tri[c{k}]"); last_a = f"c{k}"
+        chain.append(f"[{last_a}]highpass=f=90,lowpass=f=9000,apad,atrim=duration={total:.3f},"
+                     f"afade=t=out:st={end_T:.3f}:d=1.5[amb]")
+        sh(["ffmpeg", "-v", "error", "-y", *ai, "-filter_complex", ";".join(chain), "-map", "[amb]", amb])
+
     # --- audio: voice bus + nasheed with gentle sidechain
     a_in = n + len(ov)
     voice_ins, vparts = [], []
@@ -247,11 +270,16 @@ def build(v):
               f"amix=inputs={j}:normalize=0,apad,atrim=duration={total:.3f},"
               f"loudnorm=I=-15:TP=-2:LRA=9,aresample=48000,asplit=2[vo][vsc]")
     fc.append(f"[{mus}:a]aresample=48000,atrim=duration={total:.3f},highpass=f=130,"
-              f"equalizer=f=900:t=q:w=1:g=5,equalizer=f=1800:t=q:w=1:g=2,loudnorm=I=-16:TP=-3,aresample=48000,"
+              f"equalizer=f=900:t=q:w=1:g=5,equalizer=f=1800:t=q:w=1:g=2,loudnorm=I={MUS_LUFS}:TP=-3,aresample=48000,"
               f"afade=t=in:d=1.2,afade=t=out:st={total - 2.6:.3f}:d=2.6[mu]")
     fc.append("[mu][vsc]sidechaincompress=threshold=0.06:ratio=2:attack=20:release=400,asplit=2[duck][mstem]")
     fc.append("[vo]asplit=2[vo][vstem]")
-    fc.append("[vo][duck]amix=inputs=2:normalize=0,loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000[aout]")
+    if AMB:
+        ins += ["-i", amb]
+        fc.append(f"[{mus + 1}:a]loudnorm=I={AMB_LUFS}:TP=-9,aresample=48000[ambn]")
+        fc.append("[vo][duck][ambn]amix=inputs=3:normalize=0,loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000[aout]")
+    else:
+        fc.append("[vo][duck]amix=inputs=2:normalize=0,loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000[aout]")
 
     script = f"{vd}/filter.txt"
     open(script, "w").write(";\n".join(fc))

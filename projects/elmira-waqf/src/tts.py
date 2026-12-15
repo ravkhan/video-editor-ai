@@ -12,8 +12,9 @@ from scripts import VARIANTS, HADITH
 
 VOICE = "sgwHGyYGkhvF8IVzPnUA"  # "Ravkhan - Ваша садака" (user's own clone)
 MODEL = "eleven_multilingual_v2"
-SETTINGS = dict(stability=0.5, similarity_boost=1.0, style=0.0, use_speaker_boost=True, speed=1.0)
-ROOT = os.path.join(os.path.dirname(__file__), "..", "build", "tts")
+SETTINGS = dict(stability=float(os.environ.get("STAB", 0.5)), similarity_boost=1.0, style=0.0, use_speaker_boost=True,
+                speed=float(os.environ.get("SPEED", 1.0)))
+ROOT = os.path.join(os.path.dirname(__file__), "..", "build", os.environ.get("TTSDIR", "tts"))
 
 
 def scene_texts(v):
@@ -26,8 +27,8 @@ def scene_texts(v):
     return out
 
 
-def call(text, prev=None, nxt=None, speed=1.0):
-    body = dict(text=text, model_id=MODEL, voice_settings=dict(SETTINGS, speed=speed))
+def call(text, prev=None, nxt=None, speed=None):
+    body = dict(text=text, model_id=MODEL, voice_settings=dict(SETTINGS, speed=speed or SETTINGS["speed"]))
     if prev: body["previous_text"] = prev
     if nxt: body["next_text"] = nxt
     r = requests.post(f"https://api.elevenlabs.io/v1/text-to-speech/{VOICE}/with-timestamps",
