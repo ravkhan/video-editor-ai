@@ -62,7 +62,10 @@ def plate(line1, line2):
 def subtitle(text):
     import re as _re
     text = _re.sub(r"(\S*-\S+)", r'<span style="white-space:nowrap">\1</span>', text)
-    text = text.replace("ﷺ", '<span style="font-family:Amiri;font-weight:400;color:#f0d68f;font-size:1.25em;text-shadow:0 2px 4px rgba(0,0,0,.9)">ﷺ</span>')
+    # salawat written out in words (the single-glyph ligature is unreadable at subtitle size)
+    text = text.replace("ﷺ", '<span dir="rtl" style="font-family:Amiri;font-weight:700;color:#f0d68f;font-size:0.95em;'
+                        'white-space:nowrap;unicode-bidi:isolate;text-shadow:0 2px 4px rgba(0,0,0,.95),0 0 14px rgba(0,0,0,.7)">'
+                        'صَلَّى ٱللّٰهُ عَلَيْهِ وَسَلَّمَ</span>')
     return dict(w=W, h=330, html=f"""
 <div style="width:{W}px;height:330px;display:flex;justify-content:center;align-items:center;padding:0 70px">
  <div style="font-family:Lora,Amiri;font-weight:600;color:#fffaf0;font-size:60px;line-height:1.22;text-align:center;
