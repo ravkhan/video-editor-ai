@@ -2,7 +2,7 @@
 """Перемонтаж ролика «Магазин Шаркия в Медине» для @ravkhan_ksa.
 
 SRC=<путь к исходнику .mp4> STT=<stt.json от scribe_v1> python3 build.py
-Результат: ../out/sharqia_v2.mp4
+Результат: ../out/sharqia_v3.mp4
 """
 import json, os, subprocess, pathlib
 
@@ -24,10 +24,10 @@ GRADE = ("zscale=tin=arib-std-b67:min=bt2020nc:pin=bt2020:rin=tv:t=linear:npl=20
 # (видео in, out, punch-in зум, переход ПЕРЕД клипом, [звук in] если звук из другого места)
 # текст субтитров: правки к распознаванию
 SEG = [
-    dict(v=(60.60, 61.20), a=1.30, zoom=1.15, tr=None, hook=True),  # хук: быстрые планы магазина
-    dict(v=(66.40, 67.00), a=1.90, zoom=1.00, tr="cut", hook=True),
-    dict(v=(87.60, 88.20), a=2.50, zoom=1.15, tr="cut", hook=True),
-    dict(v=(52.60, 53.80), a=3.10, zoom=1.00, tr="cut", hook=True),  # вывеска
+    dict(v=(60.50, 61.30), a=0.50, zoom=1.15, tr=None, hook=True),  # хук: быстрые планы магазина
+    dict(v=(66.30, 67.10), a=1.30, zoom=1.00, tr="cut", hook=True),
+    dict(v=(87.50, 88.30), a=2.10, zoom=1.15, tr="cut", hook=True),
+    dict(v=(52.60, 53.60), a=2.90, zoom=1.00, tr="cut", hook=True),  # вывеска
     dict(v=(3.95, 10.40),  zoom=1.00, tr="zoomin"),
     dict(v=(10.40, 15.10), zoom=1.12, tr="cut"),
     dict(v=(15.40, 23.40), zoom=1.00, tr="smoothup"),
@@ -93,7 +93,7 @@ def ass_time(t):
     t = max(t, 0); h = int(t // 3600); m = int(t % 3600 // 60); sec = t % 60
     return f"{h}:{m:02d}:{sec:05.2f}"
 
-def chunk(words, maxc=18, maxw=3):
+def chunk(words, maxc=16, maxw=3):
     ch, cur = [], []
     for w in words:
         if cur and (len(" ".join(x["t"] for x in cur + [w])) > maxc or len(cur) >= maxw
@@ -112,14 +112,14 @@ def build_ass(caps, starts, total):
 ScriptType: v4.00+
 PlayResX: 1080
 PlayResY: 1920
-WrapStyle: 2
+WrapStyle: 0
 ScaledBorderAndShadow: yes
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: Cap,Inter Display Black,84,&H00FFFFFF,&H00FFFFFF,&H00000000,&H96000000,0,0,0,0,100,100,0,0,1,6,4,5,60,60,0,1
-Style: Title,Inter Display Black,104,&H00FFFFFF,&H00FFFFFF,&H00000000,&H96000000,0,0,0,0,100,100,0,0,1,7,5,8,60,60,330,1
-Style: Small,Inter Display,52,&H00FFFFFF,&H00FFFFFF,&H00000000,&H96000000,0,0,0,0,100,100,0,0,1,4,3,8,60,60,330,1
+Style: Cap,Inter Display Black,72,&H00FFFFFF,&H00FFFFFF,&H00000000,&H96000000,0,0,0,0,100,100,0,0,1,5,3,5,150,150,0,1
+Style: Title,Inter Display Black,80,&H00FFFFFF,&H00FFFFFF,&H00000000,&H96000000,0,0,0,0,100,100,0,0,1,6,4,8,150,150,420,1
+Style: Small,Inter Display,46,&H00FFFFFF,&H00FFFFFF,&H00000000,&H96000000,0,0,0,0,100,100,0,0,1,4,3,8,150,150,420,1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
@@ -135,7 +135,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
             e = min(e, nc[nk]["s"] - 0.01)
         ends[id(w)] = max(e, w["s"] + 0.08)
     ev = []
-    pos = "\\pos(540,1240)"
+    pos = "\\pos(540,1150)"
     for c in caps:
         for k, w in enumerate(c):
             st = w["s"]; en = ends[id(w)]
@@ -149,15 +149,15 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
     h1 = starts[next(i for i, x in enumerate(SEG) if not x.get("hook"))]
     hm = starts[3]
     ev.append(f"Dialogue: 1,{ass_time(0.0)},{ass_time(hm)},Title,,0,0,0,,"
-              f"{{\\fscx125\\fscy125\\t(0,180,\\fscx100\\fscy100)}}СЮДА ЗАХОДИТ\\N{{\\c{Y}}}КАЖДЫЙ ПАЛОМНИК\\N{{\\c&HFFFFFF&}}В МЕДИНЕ")
+              f"{{\\fscx110\\fscy110\\t(0,180,\\fscx100\\fscy100)\\fs70}}ГДЕ ВСЕ ПАЛОМНИКИ\\N{{\\c{Y}}}ИЗ РОССИИ И СНГ\\N{{\\c&HFFFFFF&}}ПОКУПАЮТ ПОДАРКИ\\NВ МЕДИНЕ?")
     ev.append(f"Dialogue: 1,{ass_time(hm)},{ass_time(h1)},Title,,0,0,0,,"
-              f"{{\\fad(0,150)\\fscx125\\fscy125\\t(0,180,\\fscx100\\fscy100)}}КАК НАЙТИ\\N{{\\c{Y}}}МАГАЗИН ШАРКИЯ")
-    ev.append(f"Dialogue: 1,{ass_time(hm + 0.15)},{ass_time(h1)},Small,,0,0,550,,{{\\fad(150,150)}}в Медине · 2 этаж")
+              f"{{\\fad(0,150)\\fscx110\\fscy110\\t(0,180,\\fscx100\\fscy100)}}КАК НАЙТИ\\N{{\\c{Y}}}МАГАЗИН ШАРКИЯ")
+    ev.append(f"Dialogue: 1,{ass_time(hm + 0.15)},{ass_time(h1)},Small,,0,0,640,,{{\\fad(150,150)}}в Медине · 2 этаж")
     # финал
     e0 = starts[-1] + 0.2
     ev.append(f"Dialogue: 1,{ass_time(e0)},{ass_time(total)},Title,,0,0,0,,"
               f"{{\\fad(250,0)}}ШАРКИЯ\\N{{\\c{Y}\\fs64}}Медина · 2 этаж")
-    ev.append(f"Dialogue: 1,{ass_time(e0 + 0.6)},{ass_time(total)},Small,,0,0,600,,{{\\fad(250,0)}}Сохрани, чтобы не потерять 📌".replace(" 📌", ""))
+    ev.append(f"Dialogue: 1,{ass_time(e0 + 0.6)},{ass_time(total)},Small,,0,0,640,,{{\\fad(250,0)}}Сохрани, чтобы не потерять 📌".replace(" 📌", ""))
     return hdr + "\n".join(ev) + "\n"
 
 def main():
@@ -198,7 +198,7 @@ def main():
     fc.append(f"{vlab}ass={BUILD/'subs.ass'},format=yuv420p[vo]")
     fc.append(f"{alab}highpass=f=80,afade=t=out:st={total-0.8:.2f}:d=0.8,"
               "loudnorm=I=-14:TP=-1.5:LRA=9[ao]")
-    out = OUT / "sharqia_v2.mp4"
+    out = OUT / "sharqia_v3.mp4"
     run(["ffmpeg", "-v", "error", "-y", *inp, "-filter_complex", ";".join(fc),
          "-map", "[vo]", "-map", "[ao]",
          "-c:v", "libx264", "-preset", "veryfast", "-crf", "17", "-profile:v", "high",
