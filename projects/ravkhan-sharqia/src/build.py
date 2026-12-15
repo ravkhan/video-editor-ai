@@ -2,7 +2,7 @@
 """Перемонтаж ролика «Магазин Шаркия в Медине» для @ravkhan_ksa.
 
 SRC=<путь к исходнику .mp4> STT=<stt.json от scribe_v1> python3 build.py
-Результат: ../out/sharqia_v3.mp4
+Результат: ../out/sharqia_v4.mp4
 """
 import json, os, subprocess, pathlib
 
@@ -24,10 +24,7 @@ GRADE = ("zscale=tin=arib-std-b67:min=bt2020nc:pin=bt2020:rin=tv:t=linear:npl=20
 # (видео in, out, punch-in зум, переход ПЕРЕД клипом, [звук in] если звук из другого места)
 # текст субтитров: правки к распознаванию
 SEG = [
-    dict(v=(60.50, 61.30), a=0.50, zoom=1.15, tr=None, hook=True),  # хук: быстрые планы магазина
-    dict(v=(66.30, 67.10), a=1.30, zoom=1.00, tr="cut", hook=True),
-    dict(v=(87.50, 88.30), a=2.10, zoom=1.15, tr="cut", hook=True),
-    dict(v=(52.60, 53.60), a=2.90, zoom=1.00, tr="cut", hook=True),  # вывеска
+    dict(img="cover", dur=2.90, a=0.95, tr=None, hook=True),  # хук = обложка с вывеской, плавный наезд
     dict(v=(3.95, 10.40),  zoom=1.00, tr="zoomin"),
     dict(v=(10.40, 15.10), zoom=1.12, tr="cut"),
     dict(v=(15.40, 23.40), zoom=1.00, tr="smoothup"),
@@ -52,7 +49,26 @@ WORDS = [w for w in STT["words"] if w["type"] == "word"]
 def run(cmd):
     subprocess.run(cmd, check=True)
 
+COVER = os.environ.get("COVER", str(HERE.parent / "out" / "sharqia_cover.jpg"))
+
+def render_cover_clip(i, s):
+    dur = s["dur"]; n = int(round(dur * FPS))
+    out = BUILD / f"c{i:02d}.mov"
+    if out.exists() and out.stat().st_size > 0 and not os.environ.get("FORCE"):
+        return out, dur
+    # наезд 1.00→1.06 на 4× разрешении, чтобы движение было плавным (без ступенек)
+    vf = (f"scale=4320:7680:flags=lanczos,zoompan=z='1+0.06*on/{n}':x='iw/2-(iw/zoom/2)':"
+          f"y='ih*0.42-(ih*0.42/zoom)':d={n}:s=1080x1920:fps={FPS},setsar=1,format=yuv420p")
+    run(["ffmpeg", "-v", "error", "-y", "-loop", "1", "-framerate", str(FPS), "-t", f"{dur}", "-i", COVER,
+         "-ss", f"{s['a']}", "-t", f"{dur}", "-i", SRC,
+         "-map", "0:v", "-map", "1:a", "-vf", vf, "-frames:v", str(n),
+         "-af", "aresample=48000,aformat=channel_layouts=stereo",
+         "-c:v", "prores_ks", "-profile:v", "3", "-c:a", "pcm_s16le", "-shortest", str(out)])
+    return out, dur
+
 def render_clip(i, s):
+    if "img" in s:
+        return render_cover_clip(i, s)
     vin, vout = s["v"]; dur = vout - vin
     ain = s.get("a", vin)
     z = s["zoom"]
@@ -146,13 +162,6 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
             pop = "\\fscx108\\fscy108\\t(0,90,\\fscx100\\fscy100)" if k == 0 else ""
             ev.append(f"Dialogue: 0,{ass_time(st)},{ass_time(en)},Cap,,0,0,0,,{{{pos}{pop}}}" + " ".join(parts))
     # крючок
-    h1 = starts[next(i for i, x in enumerate(SEG) if not x.get("hook"))]
-    hm = starts[3]
-    ev.append(f"Dialogue: 1,{ass_time(0.0)},{ass_time(hm)},Title,,0,0,0,,"
-              f"{{\\fscx110\\fscy110\\t(0,180,\\fscx100\\fscy100)\\fs70}}ГДЕ ВСЕ ПАЛОМНИКИ\\N{{\\c{Y}}}ИЗ РОССИИ И СНГ\\N{{\\c&HFFFFFF&}}ПОКУПАЮТ ПОДАРКИ\\NВ МЕДИНЕ?")
-    ev.append(f"Dialogue: 1,{ass_time(hm)},{ass_time(h1)},Title,,0,0,0,,"
-              f"{{\\fad(0,150)\\fscx110\\fscy110\\t(0,180,\\fscx100\\fscy100)}}КАК НАЙТИ\\N{{\\c{Y}}}МАГАЗИН ШАРКИЯ")
-    ev.append(f"Dialogue: 1,{ass_time(hm + 0.15)},{ass_time(h1)},Small,,0,0,640,,{{\\fad(150,150)}}в Медине · 2 этаж")
     # финал
     e0 = starts[-1] + 0.2
     ev.append(f"Dialogue: 1,{ass_time(e0)},{ass_time(total)},Title,,0,0,0,,"
@@ -198,7 +207,7 @@ def main():
     fc.append(f"{vlab}ass={BUILD/'subs.ass'},format=yuv420p[vo]")
     fc.append(f"{alab}highpass=f=80,afade=t=out:st={total-0.8:.2f}:d=0.8,"
               "loudnorm=I=-14:TP=-1.5:LRA=9[ao]")
-    out = OUT / "sharqia_v3.mp4"
+    out = OUT / "sharqia_v4.mp4"
     run(["ffmpeg", "-v", "error", "-y", *inp, "-filter_complex", ";".join(fc),
          "-map", "[vo]", "-map", "[ao]",
          "-c:v", "libx264", "-preset", "veryfast", "-crf", "17", "-profile:v", "high",
