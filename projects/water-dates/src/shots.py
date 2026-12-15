@@ -32,7 +32,7 @@ SHOTS = [
     ("s04_take",   "w_take",  2.2, 5.8),
     ("s05_boy",    "w_boy",   0.0, 3.2),
     ("s06_tray",   "d_tray",  0.0, 4.4),
-    ("s07_give",   "d_give",  0.3, 7.2),
+    ("s07_give",   "d_give",  0.3, 4.7),
     ("s08_hands",  "d_hands", 1.0, 5.2),
     ("s10_walk",   "w_place", 2.4, 5.6),
     ("s12_left",   "w_place", 5.8, 7.8),

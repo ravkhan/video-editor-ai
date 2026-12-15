@@ -135,7 +135,7 @@ def chunk_subs(sub_text, chars, t_offset):
         cur.append((tok, a, b))
         text = " ".join(t for t, _, _ in cur)
         nxt = timed[i + 1][0] if i + 1 < len(timed) else ""
-        if (len(text) + 1 + len(nxt) > 34) or (re.search(r"[.,:;?!»]$", tok) and len(text) > 14) or not nxt:
+        if (len(text) + 1 + len(nxt) > 34) or (re.search(r"[.,:;?!»]$", tok) and len(text) >= 12) or not nxt:
             chunks.append([text, cur[0][1] + t_offset, cur[-1][2] + t_offset]); cur = []
     # glue "ﷺ." chunk orphan back
     out = []
