@@ -2,7 +2,7 @@
 """Перемонтаж ролика «Магазин Шаркия в Медине» для @ravkhan_ksa.
 
 SRC=<путь к исходнику .mp4> STT=<stt.json от scribe_v1> python3 build.py
-Результат: ../out/sharqia_v1.mp4
+Результат: ../out/sharqia_v2.mp4
 """
 import json, os, subprocess, pathlib
 
@@ -16,15 +16,18 @@ FPS = 30
 
 # HLG (iPhone HDR) → SDR bt709 + мягкий грейд и резкость
 GRADE = ("zscale=tin=arib-std-b67:min=bt2020nc:pin=bt2020:rin=tv:t=linear:npl=203,"
-         "format=gbrpf32le,zscale=p=bt709,tonemap=mobius:param=0.4:desat=0,"
+         "format=gbrpf32le,zscale=p=bt709,tonemap=hable:desat=0,"
          "zscale=t=bt709:m=bt709:r=tv,format=yuv420p,"
-         "eq=contrast=1.06:saturation=1.15:gamma=0.97,"
+         "eq=contrast=1.05:saturation=1.1:gamma=0.94,"
          "hqdn3d=1.5:1.5:3:3,unsharp=5:5:0.6:5:5:0.0")
 
 # (видео in, out, punch-in зум, переход ПЕРЕД клипом, [звук in] если звук из другого места)
 # текст субтитров: правки к распознаванию
 SEG = [
-    dict(v=(52.30, 54.60), a=1.30, zoom=1.00, tr=None, title=True),          # крючок: вывеска + «Сегодня я покажу…»
+    dict(v=(60.60, 61.20), a=1.30, zoom=1.15, tr=None, hook=True),  # хук: быстрые планы магазина
+    dict(v=(66.40, 67.00), a=1.90, zoom=1.00, tr="cut", hook=True),
+    dict(v=(87.60, 88.20), a=2.50, zoom=1.15, tr="cut", hook=True),
+    dict(v=(52.60, 53.80), a=3.10, zoom=1.00, tr="cut", hook=True),  # вывеска
     dict(v=(3.95, 10.40),  zoom=1.00, tr="zoomin"),
     dict(v=(10.40, 15.10), zoom=1.12, tr="cut"),
     dict(v=(15.40, 23.40), zoom=1.00, tr="smoothup"),
@@ -143,10 +146,13 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
             pop = "\\fscx108\\fscy108\\t(0,90,\\fscx100\\fscy100)" if k == 0 else ""
             ev.append(f"Dialogue: 0,{ass_time(st)},{ass_time(en)},Cap,,0,0,0,,{{{pos}{pop}}}" + " ".join(parts))
     # крючок
-    h0, h1 = starts[0], starts[1]
-    ev.append(f"Dialogue: 1,{ass_time(0.05)},{ass_time(h1)},Title,,0,0,0,,"
-              f"{{\\fad(0,150)\\fscx115\\fscy115\\t(0,200,\\fscx100\\fscy100)}}КАК НАЙТИ\\N{{\\c{Y}}}МАГАЗИН ШАРКИЯ")
-    ev.append(f"Dialogue: 1,{ass_time(0.25)},{ass_time(h1)},Small,,0,0,550,,{{\\fad(150,150)}}в Медине · 2 этаж")
+    h1 = starts[next(i for i, x in enumerate(SEG) if not x.get("hook"))]
+    hm = starts[3]
+    ev.append(f"Dialogue: 1,{ass_time(0.0)},{ass_time(hm)},Title,,0,0,0,,"
+              f"{{\\fscx125\\fscy125\\t(0,180,\\fscx100\\fscy100)}}СЮДА ЗАХОДИТ\\N{{\\c{Y}}}КАЖДЫЙ ПАЛОМНИК\\N{{\\c&HFFFFFF&}}В МЕДИНЕ")
+    ev.append(f"Dialogue: 1,{ass_time(hm)},{ass_time(h1)},Title,,0,0,0,,"
+              f"{{\\fad(0,150)\\fscx125\\fscy125\\t(0,180,\\fscx100\\fscy100)}}КАК НАЙТИ\\N{{\\c{Y}}}МАГАЗИН ШАРКИЯ")
+    ev.append(f"Dialogue: 1,{ass_time(hm + 0.15)},{ass_time(h1)},Small,,0,0,550,,{{\\fad(150,150)}}в Медине · 2 этаж")
     # финал
     e0 = starts[-1] + 0.2
     ev.append(f"Dialogue: 1,{ass_time(e0)},{ass_time(total)},Title,,0,0,0,,"
@@ -155,7 +161,9 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
     return hdr + "\n".join(ev) + "\n"
 
 def main():
-    clips = [render_clip(i, s) for i, s in enumerate(SEG)]
+    from concurrent.futures import ThreadPoolExecutor
+    with ThreadPoolExecutor(4) as ex:
+        clips = list(ex.map(lambda a: render_clip(*a), enumerate(SEG)))
     # шкала с учётом наложений переходов
     starts, t = [], 0.0
     for i, (_, d) in enumerate(clips):
@@ -165,7 +173,7 @@ def main():
     total = t
     caps = []
     for i, s in enumerate(SEG):
-        if s.get("title"):
+        if s.get("hook"):
             continue
         caps += chunk(captions_for(s, starts[i]))
     (BUILD / "subs.ass").write_text(build_ass(caps, starts, total), encoding="utf-8")
@@ -190,7 +198,7 @@ def main():
     fc.append(f"{vlab}ass={BUILD/'subs.ass'},format=yuv420p[vo]")
     fc.append(f"{alab}highpass=f=80,afade=t=out:st={total-0.8:.2f}:d=0.8,"
               "loudnorm=I=-14:TP=-1.5:LRA=9[ao]")
-    out = OUT / "sharqia_v1.mp4"
+    out = OUT / "sharqia_v2.mp4"
     run(["ffmpeg", "-v", "error", "-y", *inp, "-filter_complex", ";".join(fc),
          "-map", "[vo]", "-map", "[ao]",
          "-c:v", "libx264", "-preset", "veryfast", "-crf", "17", "-profile:v", "high",
