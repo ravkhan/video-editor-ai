@@ -12,8 +12,12 @@ YEL = (255, 216, 77)
 src = Image.open(sys.argv[1]).convert("RGB").resize((W, H))
 bg = src.resize((W, H)).filter(ImageFilter.GaussianBlur(40))
 bg = Image.eval(bg, lambda v: int(v * 0.6))
+ZOOM = float(os.environ.get("ZOOM", 1.0))   # крупнее вывеска
+CX = int(os.environ.get("CX", W // 2))       # центр по горизонтали (в исходном кадре)
 img = bg.copy()
-img.paste(src.crop((0, 0, W, H - SHIFT)), (0, SHIFT))
+zs = src.resize((int(W * ZOOM), int(H * ZOOM)), Image.LANCZOS)
+x0 = min(max(int(CX * ZOOM - W / 2), 0), zs.width - W)
+img.paste(zs.crop((x0, 0, x0 + W, H - SHIFT)), (0, SHIFT))
 # мягкий стык сверху
 fade = Image.new("L", (W, 160))
 for y in range(160):
