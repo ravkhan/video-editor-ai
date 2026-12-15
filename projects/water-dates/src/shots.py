@@ -31,11 +31,13 @@ SHOTS = [
     ("s03_bottle", "w_pack",  3.8, 6.2),
     ("s04_take",   "w_take",  2.2, 5.8),
     ("s05_boy",    "w_boy",   0.0, 3.2),
+    ("s05b_carry", "w_boy",   3.4, 7.4),
     ("s06_tray",   "d_tray",  0.0, 4.4),
     ("s07_give",   "d_give",  0.3, 4.7),
     ("s08_hands",  "d_hands", 1.0, 5.2),
     ("s10_walk",   "w_place", 2.4, 5.6),
     ("s12_left",   "w_place", 5.8, 7.8),
+    ("s13_crowd",  "crowd",   0.0, 8.6),
 ]
 # dropped: crowd at the gate and the wide minaret shot: too many women's faces the detector missed
 
@@ -44,6 +46,7 @@ SHOTS = [
 _S11_KEEP = {0, 1, 2, 3, 4, 7, 9, 11, 17, 25, 29, 34, 42, 56, 66, 68}
 BLUR = {
     "s07_give": [18, 19, 24, 25],
+    "s13_crowd": [3, 5, 16, 20, 25, 26, 35, 36],
     "s09_gate": [7, 8],
     "s10_walk": [25],
     "s11_wide": "all_except", 

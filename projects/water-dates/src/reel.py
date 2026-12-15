@@ -30,19 +30,19 @@ HADITH = dict(ar="أَفْضَلُ الصَّدَقَةِ سَقْيُ الْم�
 
 # scene: (id, shots, target length s, tts text, on-screen text)
 SCENES = [
-    ("place", ["s01_place", "s02_pack"], 5.8,
+    ("place", ["s01_place", "s02_pack", "s03_bottle"], 5.8,
      f"Ночь в Меди{S}не. Мы оставляем во{S}ду на пути к Мечети Пророка {SAL}.",
      "Ночь в Медине. Мы оставляем воду на пути к Мечети Пророка ﷺ."),
-    ("take", ["s03_bottle", "s04_take", "s05_boy"], 7.6,
+    ("take", ["s04_take", "s05_boy", "s05b_carry"], 7.6,
      "Кто-то берёт на ходу, кто-то для своих детей.",
      "Кто-то берёт на ходу, кто-то для своих детей."),
     ("dates", ["s06_tray", "s07_give", "s08_hands"], 10.0,
      f"А рядом фи{S}ники. Из рук в руки, паломникам со всего мира.",
      "А рядом финики. Из рук в руки, паломникам со всего мира."),
-    ("hadith", ["s10_walk"], None,
+    ("hadith", ["s13_crowd"], None,
      f"Проро{S}к {SAL} сказал: лучшая са{S}дака{S}, это напои{S}ть водо{S}й.",
      None),
-    ("dua", ["s12_left"], None,
+    ("dua", ["s10_walk", "s12_left"], None,
      f"Да примет Аллах вашу са{S}даку{S}.",
      "Да примет Аллах вашу садаку."),
 ]
@@ -70,28 +70,31 @@ def do_tts():
     json.dump(lines, open(f"{TD}/lines.json", "w"), ensure_ascii=False, indent=1)
 
 
-def scene_clip(shots, length, out, hadith=False):
-    """Concatenate the blurred shot renders, fit them to `length` (trim or slow down), gentle push-in."""
-    avail = sum(dur(f"{BUILD}/shots/{s}.mp4") for s in shots)
-    speed = min(1.0, max(0.5, avail / length))
-    keep = length * speed  # seconds of source to use, shared proportionally between shots
+def scene_clip(shots, length, out, hadith=False, zoom=0.04):
+    """Concatenate the blurred shot renders at real speed (no slow motion: it duplicates frames and
+    stutters), trimmed to `length`, with a smooth sub-pixel push-in (perspective, bicubic)."""
+    durs = [dur(f"{BUILD}/shots/{s}.mp4") for s in shots]
+    avail = sum(durs)
+    if avail < length:
+        print(f"  WARNING: {shots} have {avail:.2f}s for {length:.2f}s, last frame is held")
     ins, parts = [], []
-    for i, s in enumerate(shots):
-        d = dur(f"{BUILD}/shots/{s}.mp4")
-        take = min(d, d / avail * keep + 0.05)
-        start = max(0.0, (d - take) / 2) if len(shots) > 1 else 0.0
+    for i, (s, d) in enumerate(zip(shots, durs)):
+        take = min(d, d / avail * length + 0.05) if avail > length else d
+        start = (d - take) / 2 if len(shots) > 1 else 0.0
         ins += ["-ss", f"{start:.3f}", "-t", f"{take:.3f}", "-i", f"{BUILD}/shots/{s}.mp4"]
         parts.append(f"[{i}:v]setpts=PTS-STARTPTS,fps={FPS}[p{i}]")
     n = len(shots)
+    c = f"({zoom / 2:.4f}*min(1,in/{length * FPS:.1f}))"   # margin cropped on each side, grows to zoom/2
+    persp = (f"perspective=x0='W*{c}':y0='H*{c}':x1='W*(1-{c})':y1='H*{c}':"
+             f"x2='W*{c}':y2='H*(1-{c})':x3='W*(1-{c})':y3='H*(1-{c})':interpolation=cubic:eval=frame")
     fc = ";".join(parts) + ";" + "".join(f"[p{i}]" for i in range(n)) + f"concat=n={n}:v=1:a=0[c];"
-    fc += (f"[c]setpts=PTS/{speed:.4f},fps={FPS},scale=w='2*trunc(540*(1+0.04*t/{length:.3f}))':h=-2:eval=frame,"
-           f"crop=1080:1920,setsar=1")
+    fc += f"[c]tpad=stop_mode=clone:stop_duration=3,trim=duration={length:.3f},setpts=PTS-STARTPTS,{persp},setsar=1"
     if hadith:
-        fc += ",gblur=sigma=9,eq=brightness=-0.10:saturation=0.85"
-    fc += f",tpad=stop_mode=clone:stop_duration=3,trim=duration={length:.3f},format=yuv420p[v]"
+        fc += ",gblur=sigma=22,eq=brightness=-0.12:saturation=0.8"
+    fc += ",format=yuv420p[v]"
     sh(["ffmpeg", "-v", "error", "-y", *ins, "-filter_complex", fc, "-map", "[v]",
         "-c:v", "libx264", "-preset", "medium", "-crf", "15", "-r", str(FPS), out])
-    return speed
+    return min(1.0, avail / length)
 
 
 def ambience(shots, length, out):
