@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>Обложка — Пальмы сирот Медины</title>
+<link rel="stylesheet" href="../common/base.css">
+<style>
+  @font-face { font-family: LoraL; src: url(../common/fonts/lora-latin-600-normal.woff2) format('woff2'); font-weight: 600; }
+  #t { position: absolute; left: 60px; right: 60px; top: 230px; text-align: center; font-family: Lora; font-weight: 600; color: #fbf6ec;
+       text-shadow: 0 4px 18px rgba(0,0,0,.6); }
+  #t .a { font-size: 96px; line-height: 1.08; } #t .a b { color: #f0d28a; font-weight: 600; }
+  #t .s { font-family: LoraL, Lora; font-size: 40px; margin-top: 26px; color: #f3e3b8; }
+  #hand { position: absolute; left: 50%; top: 760px; width: 330px; transform: translateX(-50%); filter: drop-shadow(0 10px 30px rgba(0,0,0,.35)); -webkit-mask-image: linear-gradient(to bottom, #000 72%, transparent 96%); }
+</style></head>
+<body><div id="stage"><svg id="svg" viewBox="0 0 1080 1920" width="1080" height="1920" xmlns="http://www.w3.org/2000/svg"></svg>
+<div id="arch"></div><img id="hand" src="assets/takaful_hand.png" alt="">
+<div id="t"><div class="a">Пальмы сирот<br><b>Медины</b></div><div class="s">160 000+ пальм · вакф «Такафуль»</div></div>
+<div id="wm"><img src="../common/logo-badge.png" alt=""></div></div>
+<script src="../common/engine.js"></script>
+<script>
+let g = '';
+const rows = [[1500, 0.38, 9], [1580, 0.5, 7], [1660, 0.66, 5]];
+rows.forEach(([y, s, n], r) => { for (let i = 0; i < n; i++) { const x = (i + 0.5) * 1080 / n + (r % 2 ? 50 : -30);
+  g += `<g transform="translate(${x},${y}) scale(${s})">${palmTree('p' + r + i, 520, r === 2 ? ['#1f5a3a', '#26683f'] : ['#2f7d4f', '#3d9460'])}</g>`; } });
+$('svg').innerHTML = `<defs>${COMMON_DEFS}<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b3d2e"/><stop offset=".55" stop-color="#c9894a"/><stop offset="1" stop-color="#f1c27a"/></linearGradient>
+  <radialGradient id="glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff3d0" stop-opacity=".95"/><stop offset="1" stop-color="#fff3d0" stop-opacity="0"/></radialGradient></defs>
+  <rect width="1080" height="1920" fill="url(#sky)"/><circle cx="540" cy="980" r="440" fill="url(#glow)"/>
+  ${g}<circle cx="540" cy="980" r="250" fill="#f6efdf"/><circle cx="540" cy="980" r="250" fill="none" stroke="#c9a24a" stroke-width="8"/><path d="M0,1660 Q540,1620 1080,1660 L1080,1920 L0,1920 Z" fill="#5a4022"/><rect y="1720" width="1080" height="200" fill="#3a2a17"/>`;
+document.querySelectorAll('.frond').forEach(f => f.setAttribute('transform', `rotate(${f.dataset.a})`));
+$('hand').style.top = (980 - 190) + 'px';
+window.ready = document.fonts.ready;
+</script></body></html>

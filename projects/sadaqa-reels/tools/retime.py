@@ -17,6 +17,7 @@ for i in range(n): R.append(round(R[-1] + newdur[i], 2)); Dd.append(Dd[-1] + des
 knots = [[R[i], Dd[i]] for i in range(n)] + [[R[n], Dd[n - 1] + newdur[-1]]]  # end card runs in real time
 cues = [[round(R[i] + lead[i] - 0.1, 2), round(R[i + 1] - 0.25, 2)] for i in range(n - 1)]
 open(os.path.join(d, 'timing.js'), 'w').write('// Scene timing fitted to the narration. Real time -> design time.\n'
-    f'window.KNOTS = {json.dumps(knots)};\nwindow.CUE_REAL = {json.dumps(cues)};\nwindow.TOTAL = {R[-1]};\n')
+    f'window.KNOTS = {json.dumps(knots)};\nwindow.CUE_REAL = {json.dumps(cues)};\nwindow.TOTAL = {R[-1]};\n'
+    f'window.LINE_STARTS = {json.dumps([round(R[i] + lead[i], 2) for i in range(nl)])};\n')
 json.dump({'line_starts': [round(R[i] + lead[i], 2) for i in range(nl)], 'total': R[-1]}, open(os.path.join(d, 'voice', 'timing.json'), 'w'))
 print(d, 'scenes', newdur, 'total', R[-1])

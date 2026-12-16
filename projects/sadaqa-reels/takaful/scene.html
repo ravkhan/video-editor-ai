@@ -11,12 +11,31 @@
              font-family: LoraL, Lora; font-weight: 600; font-size: 44px; color: #fbf6ec; box-shadow: 0 6px 24px rgba(0,0,0,.35); }
   #wa b { color: #f0d28a; font-weight: 600; }
   svg text { font-family: LoraL, Lora; font-weight: 600; }
+  /* kinetic subtitles */
+  #ks { position: absolute; left: 50px; right: 50px; top: 230px; text-align: center; font-family: Lora; font-weight: 600; font-size: 54px;
+        line-height: 1.3; color: #fbf6ec; text-shadow: 0 3px 12px rgba(0,0,0,.8), 0 0 3px rgba(0,0,0,.75), 0 0 22px rgba(0,0,0,.35); }
+  #ks span { display: inline-block; margin: 0; transition: none; font-family: LoraL, Lora; }
+  #ks span.k { font-size: 64px; }
+  #ks span .sal2 { font-family: Amiri; font-weight: 700; }
+  /* chapter chip */
+  #chap { position: absolute; left: 0; right: 0; top: 96px; text-align: center; opacity: 0; }
+  #chap .c { display: inline-block; padding: 10px 30px 14px; border-radius: 40px; background: rgba(11,61,46,.88); border: 2px solid #c9a24a;
+             font-family: LoraL, Lora; font-weight: 600; font-size: 34px; color: #fbf6ec; }
+  #chap .c b { color: #f0d28a; font-weight: 600; margin-right: 10px; }
+  #chap .bar { display: flex; gap: 8px; width: 300px; margin: 10px auto 0; }
+  #chap .bar i { flex: 1; height: 7px; border-radius: 4px; background: rgba(251,246,236,.3); overflow: hidden; }
+  #chap .bar i u { display: block; height: 100%; width: 0; background: #f0d28a; }
+  /* source line */
+  #srcl { position: absolute; left: 0; right: 0; top: 1606px; text-align: center; opacity: 0; }
+  #srcl span { display: inline-block; padding: 4px 18px 6px; border-radius: 20px; background: rgba(11,61,46,.62); font-family: LoraL, Lora; font-style: italic;
+          font-size: 25px; color: #f3e3b8; letter-spacing: .3px; }
 </style></head>
 <body><div id="stage"><svg id="svg" viewBox="0 0 1080 1920" width="1080" height="1920" xmlns="http://www.w3.org/2000/svg"></svg>
-<div id="scrim"></div><div id="cues"></div><div id="wm"><img src="../common/logo-badge.png" alt=""></div>
+<div id="scrim"></div><div id="cues"></div><div id="ks"></div><div id="chap"><span class="c"></span><div class="bar"><i><u></u></i><i><u></u></i><i><u></u></i><i><u></u></i></div></div><div id="srcl"></div><div id="wm"><img src="../common/logo-badge.png" alt=""></div>
 <div id="outro"><img src="../common/logo.jpg" alt=""><div class="tag"><div class="a"></div><div class="r"></div></div></div>
 <div id="wa"><span><b>WhatsApp</b> +7 929 999-60-05</span></div></div>
 <script src="timing.js"></script>
+<script src="subs.js"></script>
 <script src="../common/engine.js"></script>
 <script>
 // «Такафуль: забота о сиротах Медины» — a short film about the Takaful orphan-care association of Madinah.
@@ -66,12 +85,26 @@ const V = {
     <linearGradient id="sandTop" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e6c48c"/><stop offset="1" stop-color="#c99a5c"/></linearGradient>
     <pattern id="khatam" width="180" height="180" patternUnits="userSpaceOnUse"><path d="${star8(46)}" transform="translate(90,90)" fill="none" stroke="#c9a24a" stroke-width="2" opacity=".35"/></pattern>`,
   scenes: [
+    { len: 5, // 0 hook: 160,000 palms
+      build: () => {
+        let g = '';
+        for (let r = 0; r < 22; r++) for (let c = 0; c < 12; c++) { const x = 45 + c * 90 + (r % 2) * 45, y = 560 + r * 62; g += `<g class="hp" data-k="${(rnd() * 0.9).toFixed(3)}" transform="translate(${x},${y})"><path d="${star8(22, 10)}" fill="${(r + c) % 2 ? '#c9a24a' : '#e0bd6a'}"/></g>`; }
+        return `<rect width="1080" height="1920" fill="url(#greenBg)"/>${g}<rect width="1080" height="1920" fill="#0a3427" opacity=".55"/>
+          <circle cx="540" cy="1050" r="520" fill="url(#glowG)" opacity=".45"/>
+          <text id="n0" x="540" y="1110" text-anchor="middle" font-size="190" fill="${C.gold2}">0</text>
+          <text id="l0" x="540" y="1210" text-anchor="middle" font-size="64" fill="#fbf6ec">пальм</text>`;
+      },
+      anim(lt, L) {
+        cam(1, lerp(1.12, 1.0, smooth(lt / L)), 540, 1050);
+        const p = ramp(lt, 0.1, 2.6); Q(1, '.hp').forEach(t => op(t, ramp(p, +t.dataset.k, +t.dataset.k + 0.1)));
+        $('n0').textContent = fmt(160000 * p); op($('l0'), ramp(lt, 1.0, 1.6));
+      } },
     { len: 9, // 1 Medina at dawn
       build: () => `<rect width="1080" height="1920" fill="url(#dawnSky)"/><g id="sun1"><circle r="90" fill="#ffe7b0"/><circle r="320" fill="url(#glowG)"/></g>
         <g transform="translate(540,1330)">${skyline('#2f8a5b', '#efe2cc', 1.05)}</g><rect y="1320" width="1080" height="640" fill="#e8d6b6"/>
         <g transform="translate(170,1720)">${umbrella(360, 520, 'u1a')}</g><g transform="translate(910,1720)">${umbrella(360, 520, 'u1b')}</g>`,
       anim(lt, L) {
-        cam(1, lerp(1.0, 1.12, smooth(lt / L)), 540, 1250);
+        cam(2, lerp(1.0, 1.12, smooth(lt / L)), 540, 1250);
         setT($('sun1'), `translate(800,${lerp(1250, 900, smooth(lt / L))})`);
         ['u1a', 'u1b'].forEach(u => document.querySelector(`#${u} .canopy`).setAttribute('transform', `scale(${lerp(0.15, 1, ramp(lt, 1.5, 4.5))},1)`));
       } },
@@ -82,7 +115,7 @@ const V = {
         <text id="ar2" x="540" y="1470" text-anchor="middle" style="font-family:Amiri;font-weight:700" font-size="64" fill="${C.green}">جمعية تكافل الخيرية لرعاية الأيتام</text>
         <text id="ar2b" x="540" y="1545" text-anchor="middle" style="font-family:Amiri;font-weight:700" font-size="46" fill="${C.gold3}">بمنطقة المدينة المنورة</text>`,
       anim(lt, L) {
-        cam(2, lerp(1.0, 1.05, smooth(lt / L)), 540, 1100);
+        cam(3, lerp(1.0, 1.05, smooth(lt / L)), 540, 1100);
         pop($('hand2'), lt, 0.4, 540, 1040);
         op($('ar2'), ramp(lt, 1.6, 2.6)); op($('ar2b'), ramp(lt, 2.2, 3.2));
       } },
@@ -95,7 +128,7 @@ const V = {
           <text x="-170" y="160" font-size="40" fill="${C.green}">№ 590</text>
           <g id="seal3" transform="translate(120,190)"><path d="${star8(80)}" fill="${C.gold}"/><path d="${star8(56)}" fill="${C.gold2}"/><circle r="30" fill="${C.gold}"/></g></g>`,
       anim(lt, L) {
-        cam(3, lerp(1.04, 1.0, smooth(lt / L)), 540, 1150);
+        cam(4, lerp(1.04, 1.0, smooth(lt / L)), 540, 1150);
         pop($('doc3'), lt, 0.3, 540, 1150);
         const s = ramp(lt, 2.0, 2.6); setT($('seal3'), `translate(120,190) scale(${lerp(2.2, 1, s)}) rotate(${lerp(-40, 0, s)})`); op($('seal3'), s);
       } },
@@ -108,7 +141,7 @@ const V = {
         <g id="fam4"><g transform="translate(470,1680)">${figure('#1c120c', 1.05, '', true)}</g>
           <g transform="translate(330,1700)">${child('#1c120c', 1.15)}</g><g transform="translate(640,1700)">${child('#1c120c', 0.95)}</g></g>`,
       anim(lt, L) {
-        cam(4, lerp(1.08, 1.0, smooth(lt / L)), 540, 1400);
+        cam(5, lerp(1.08, 1.0, smooth(lt / L)), 540, 1400);
         op($('beam4'), 0.14 + 0.06 * Math.sin(lt * 1.5));
       } },
     { len: 7, // 5 daily life
@@ -119,7 +152,7 @@ const V = {
         <g id="i5c">${disc(`<rect x="-100" y="-20" width="200" height="70" rx="16" fill="#9a6a3c"/><rect x="-80" y="-70" width="160" height="60" rx="16" fill="#b98a4e"/>
           <rect x="-120" y="-40" width="34" height="100" rx="14" fill="#8a5a35"/><rect x="86" y="-40" width="34" height="100" rx="14" fill="#8a5a35"/>`, 150, '#fff8ea')}</g>`,
       anim(lt, L) {
-        cam(5, lerp(1.0, 1.04, smooth(lt / L)), 540, 1250);
+        cam(6, lerp(1.0, 1.04, smooth(lt / L)), 540, 1250);
         pop($('i5a'), lt, 0.6, 300, 1150, 0.85); pop($('i5b'), lt, 1.6, 780, 1150, 0.85); pop($('i5c'), lt, 2.6, 540, 1480, 0.85);
       } },
     { len: 8, // 6 health
@@ -131,7 +164,7 @@ const V = {
           <path d="M-35,5 L-8,32 L40,-25" stroke="#fff" stroke-width="16" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`, 150)}</g>
         <text id="n6" x="540" y="1560" text-anchor="middle" font-size="110" fill="${C.gold2}">2 000+</text>`,
       anim(lt, L) {
-        cam(6, lerp(1.0, 1.04, smooth(lt / L)), 540, 1250);
+        cam(7, lerp(1.0, 1.04, smooth(lt / L)), 540, 1250);
         pop($('i6a'), lt, 0.6, 320, 1180, 0.85); pop($('i6b'), lt, 1.4, 760, 1180, 0.85);
         const c = ramp(lt, 3.0, 5.0); $('n6').textContent = fmt(2000 * c) + (c > 0.99 ? '+' : ''); op($('n6'), ramp(lt, 2.8, 3.2));
       } },
@@ -142,14 +175,14 @@ const V = {
           <path d="M120,-12 L120,70" stroke="${C.gold}" stroke-width="6"/><circle cx="120" cy="76" r="10" fill="${C.gold}"/>`, 150, '#fff8ea')}</g>
         <g id="i7b">${disc(`<rect x="-100" y="-80" width="200" height="130" rx="10" fill="#21303f"/><rect x="-88" y="-68" width="176" height="106" fill="#7fb6d8"/>
           <path d="M-130,58 L130,58 L110,80 L-110,80 Z" fill="#9aa3ab"/><text x="0" y="-2" text-anchor="middle" font-size="44" fill="#fff">ABC</text>`, 150, '#fff8ea')}</g>
-        <text id="n7a" x="300" y="1560" text-anchor="middle" font-size="96" fill="${C.green}">1 400+</text>${label('сирот', 300, 1620, 40, C.gold3)}
-        <text id="n7b" x="780" y="1560" text-anchor="middle" font-size="96" fill="${C.green}">1 550+</text>${label('занятий', 780, 1620, 40, C.gold3)}`,
+        <text id="n7a" x="300" y="1490" text-anchor="middle" font-size="96" fill="${C.green}">1 400+</text>${label('сирот', 300, 1550, 40, C.gold3)}
+        <text id="n7b" x="780" y="1490" text-anchor="middle" font-size="96" fill="${C.green}">1 550+</text>${label('занятий', 780, 1550, 40, C.gold3)}`,
       anim(lt, L) {
-        cam(7, lerp(1.0, 1.04, smooth(lt / L)), 540, 1250);
+        cam(8, lerp(1.0, 1.04, smooth(lt / L)), 540, 1250);
         pop($('i7a'), lt, 0.5, 300, 1130, 0.85); pop($('i7b'), lt, 3.0, 780, 1130, 0.85);
         const a = ramp(lt, 6.0, 8.0), b = ramp(lt, 7.0, 9.0);
         $('n7a').textContent = fmt(1400 * a) + (a > 0.99 ? '+' : ''); $('n7b').textContent = fmt(1550 * b) + (b > 0.99 ? '+' : '');
-        Q(7, 'text').forEach(t => { if (t.id !== 'n7a' && t.id !== 'n7b' && !t.textContent.match(/^\d$/)) op(t, ramp(lt, 6.0, 6.6)); });
+        Q(8, 'text').forEach(t => { if (t.id !== 'n7a' && t.id !== 'n7b' && !t.textContent.match(/^\d$/)) op(t, ramp(lt, 6.0, 6.6)); });
         op($('n7a'), ramp(lt, 6.0, 6.4)); op($('n7b'), ramp(lt, 7.0, 7.4));
       } },
     { len: 10, // 8 housing
@@ -162,11 +195,11 @@ const V = {
         <text id="n8a" x="300" y="1060" text-anchor="middle" font-size="84" fill="#fff7e0">~200</text>${label('новых квартир', 300, 1112, 36, '#fff7e0')}
         <text id="n8b" x="780" y="1060" text-anchor="middle" font-size="84" fill="#fff7e0">300</text>${label('домов в ремонт', 780, 1112, 36, '#fff7e0')}`,
       anim(lt, L) {
-        cam(8, lerp(1.04, 1.0, smooth(lt / L)), 540, 1400);
-        Q(8, '.hs').forEach(h => { const a = ramp(lt, 0.4 + h.dataset.i * 0.7, 1.4 + h.dataset.i * 0.7); h.style.transformBox = 'fill-box'; op(h, a);
+        cam(9, lerp(1.04, 1.0, smooth(lt / L)), 540, 1400);
+        Q(9, '.hs').forEach(h => { const a = ramp(lt, 0.4 + h.dataset.i * 0.7, 1.4 + h.dataset.i * 0.7); h.style.transformBox = 'fill-box'; op(h, a);
           h.setAttribute('transform', h.getAttribute('transform').replace(/scale\(([\d.]+)(,[\d.]+)?\)/, (m, s) => `scale(${s},${(+s * a).toFixed(3)})`)); });
         const k = ramp(lt, 3.5, 4.5); setT($('key8'), `translate(${lerp(1200, 900, k)},1250) rotate(${lerp(90, 0, k)})`);
-        const n = ramp(lt, 6.0, 6.6); [$('n8a'), $('n8b')].forEach(e => op(e, n)); Q(8, 'text').forEach(t => { if (!t.id && !t.textContent.match(/^\d$/)) op(t, n); });
+        const n = ramp(lt, 6.0, 6.6); [$('n8a'), $('n8b')].forEach(e => op(e, n)); Q(9, 'text').forEach(t => { if (!t.id && !t.textContent.match(/^\d$/)) op(t, n); });
       } },
     { len: 9, // 9 the Takaful club
       build: () => `<rect width="1080" height="1920" fill="url(#sunsetSky)"/><circle cx="540" cy="1150" r="520" fill="url(#glowG)" opacity=".6"/>${ground('#d9b07a', '#c39a62', 1450)}
@@ -175,7 +208,7 @@ const V = {
           <path d="M-70,0 L-70,-150 C-70,-210 70,-210 70,-150 L70,0 Z" fill="${C.green}"/><g transform="translate(0,-470)"><path d="${star8(34)}" fill="${C.gold}"/></g></g>
         <text id="n9" x="540" y="960" text-anchor="middle" font-size="96" fill="#fff7e0">10 000 м²</text>`,
       anim(lt, L) {
-        cam(9, lerp(1.06, 1.0, smooth(lt / L)), 540, 1300);
+        cam(10, lerp(1.06, 1.0, smooth(lt / L)), 540, 1300);
         const a = ramp(lt, 0.3, 2.3); setT($('club9'), `translate(540,1500) scale(1,${a.toFixed(3)})`); op($('club9'), ramp(lt, 0.3, 0.8));
         op($('n9'), ramp(lt, 3.0, 3.6));
       } },
@@ -186,13 +219,13 @@ const V = {
         <g transform="translate(780,1430)"><ellipse rx="160" ry="30" fill="#7d4f2b"/>${palm('palm10', 0.75)}</g>
         ${[0, 1, 2, 3, 4].map(i => `<g class="coin" data-i="${i}"><circle r="26" fill="${C.gold}"/><circle r="17" fill="${C.gold2}"/></g>`).join('')}`,
       anim(lt, L) {
-        cam(10, lerp(1.0, 1.05, smooth(lt / L)), 540, 1200);
+        cam(11, lerp(1.0, 1.05, smooth(lt / L)), 540, 1200);
         const f = (lt / L); setT($('sandT'), `translate(0,${f * 120}) scale(${1 - f * 0.7})`); setT($('sandB'), `translate(0,${(1 - f) * 40}) scale(${0.5 + f * 0.8})`);
         const g = ramp(lt, 0.5, 6.0), P = $('palm10');
         setT(P.querySelector('.trunk'), `scale(${lerp(0.4, 1, g)},${g})`); setT(P.querySelector('.crown'), `translate(0,${-570 * g}) scale(${lerp(0.15, 1, g)})`);
         P.querySelectorAll('.frond').forEach(fr => setT(fr, `rotate(${lerp(-90, +fr.dataset.a, ramp(lt, 1 + fr.dataset.i * 0.2, 4 + fr.dataset.i * 0.2))})`));
         op(P.querySelector('.bunch'), ramp(lt, 5.5, 6.5));
-        Q(10, '.coin').forEach(c => { const p = ((lt - 6 - c.dataset.i * 0.5) % 2.5) / 2.5; setT(c, `translate(${780 + (c.dataset.i - 2) * 40},${lerp(1050, 700, clamp(p))})`); op(c, lt > 6 + c.dataset.i * 0.5 ? Math.sin(Math.PI * clamp(p)) : 0); });
+        Q(11, '.coin').forEach(c => { const p = ((lt - 6 - c.dataset.i * 0.5) % 2.5) / 2.5; setT(c, `translate(${780 + (c.dataset.i - 2) * 40},${lerp(1050, 700, clamp(p))})`); op(c, lt > 6 + c.dataset.i * 0.5 ? Math.sin(Math.PI * clamp(p)) : 0); });
       } },
     { len: 12, // 11 property waqf, SR 100m
       build: () => `<rect width="1080" height="1920" fill="url(#daySky)"/>${ground('#e0c9a0', '#cdb084', 1480)}
@@ -202,10 +235,10 @@ const V = {
           <g class="fl" data-i="9" transform="translate(0,-575)"><path d="${star8(40)}" fill="${C.gold}"/></g></g>
         <text id="n11" x="540" y="800" text-anchor="middle" font-size="92" fill="${C.green}">100 000 000</text>${label('риалов · 2017', 540, 860, 40, C.green)}`,
       anim(lt, L) {
-        cam(11, lerp(1.06, 1.0, smooth(lt / L)), 540, 1300);
+        cam(12, lerp(1.06, 1.0, smooth(lt / L)), 540, 1300);
         setT($('tw11'), 'translate(540,1520)');
-        Q(11, '.fl').forEach(f => op(f, ramp(lt, 4.5 + f.dataset.i * 0.25, 4.8 + f.dataset.i * 0.25)));
-        const n = ramp(lt, 7.5, 9.5); $('n11').textContent = fmt(1e8 * n); op($('n11'), ramp(lt, 7.3, 7.7)); Q(11, 'text').forEach(t => { if (!t.id) op(t, ramp(lt, 7.3, 7.7)); });
+        Q(12, '.fl').forEach(f => op(f, ramp(lt, 4.5 + f.dataset.i * 0.25, 4.8 + f.dataset.i * 0.25)));
+        const n = ramp(lt, 7.5, 9.5); $('n11').textContent = fmt(1e8 * n); op($('n11'), ramp(lt, 7.3, 7.7)); Q(12, 'text').forEach(t => { if (!t.id) op(t, ramp(lt, 7.3, 7.7)); });
       } },
     { len: 9, // 12 "Nakhil al-Yatama" 2017
       build: () => `<rect width="1080" height="1920" fill="url(#duskSky)"/>${ground('#a8703f', '#7d4f2b', 1380)}
@@ -216,7 +249,7 @@ const V = {
         <g id="spr12" transform="translate(540,1470)"><path d="M0,0 L0,-120" stroke="#6b8f3e" stroke-width="10" stroke-linecap="round"/>
           ${[-60, -20, 20, 60].map((a, i) => `<path transform="translate(0,-120) rotate(${a - 90})" d="M0,0 C20,-14 60,-14 90,6 C60,-2 20,2 0,8 Z" fill="${i % 2 ? '#3d9460' : '#2f7d4f'}"/>`).join('')}</g>`,
       anim(lt, L) {
-        cam(12, lerp(1.0, 1.06, smooth(lt / L)), 540, 1300);
+        cam(13, lerp(1.0, 1.06, smooth(lt / L)), 540, 1300);
         op($('y12'), ramp(lt, 0.3, 1.2)); op($('ar12'), ramp(lt, 2.0, 3.0));
         const d = ramp(lt, 3.6, 5.0); setT($('seed12'), `translate(540,${lerp(1200, 1470, d)})`); op($('seed12'), 1 - ramp(lt, 5.0, 5.4));
         op($('gl12'), ramp(lt, 4.8, 5.6) * 0.8); const s = ramp(lt, 5.4, 7.6); setT($('spr12'), `translate(540,1470) scale(${s})`);
@@ -227,7 +260,7 @@ const V = {
         <g id="can13" transform="translate(800,1200)"><path d="M-60,-40 L40,-40 L50,60 L-70,60 Z" fill="${C.green2}"/><path d="M40,-20 L130,-70" stroke="${C.green2}" stroke-width="14" stroke-linecap="round"/><path d="M-60,-40 Q-10,-110 40,-40" fill="none" stroke="${C.green2}" stroke-width="10"/></g>
         <rect id="dim13" width="1080" height="1920" fill="#0b1630" opacity="0"/>`,
       anim(lt, L) {
-        cam(13, lerp(1.08, 1.0, smooth(lt / L)), 540, 1300);
+        cam(14, lerp(1.08, 1.0, smooth(lt / L)), 540, 1300);
         const cyc = lt / 2.2, ph = cyc % 1; setT($('orb13'), `translate(${lerp(1000, 80, ph)},${1300 - Math.sin(Math.PI * ph) * 650})`);
         op($('dim13'), 0.35 * (0.5 - 0.5 * Math.cos(2 * Math.PI * cyc)));
         const g = ramp(lt, 0.5, 7.5), P = $('palm13');
@@ -242,24 +275,44 @@ const V = {
         ${[0, 1, 2, 3, 4, 5].map(i => `<circle class="lt" data-i="${i}" r="12" fill="#ffe7a8"/>`).join('')}
         <g transform="translate(830,1620)">${child('#3a2a1e', 1.2)}</g><g transform="translate(960,1640)">${child('#3a2a1e', 0.95)}</g>`,
       anim(lt, L) {
-        cam(14, lerp(1.0, 1.06, smooth(lt / L)), 540, 1400); sway(['palm14'], lt);
-        Q(14, '.lt').forEach(c => { const p = ((lt - 1 - c.dataset.i * 0.45) % 2.7) / 2.7, k = clamp(p);
+        cam(15, lerp(1.0, 1.06, smooth(lt / L)), 540, 1400); sway(['palm14'], lt);
+        Q(15, '.lt').forEach(c => { const p = ((lt - 1 - c.dataset.i * 0.45) % 2.7) / 2.7, k = clamp(p);
           setT(c, `translate(${lerp(560, 880, k)},${lerp(1480, 1380, k) - Math.sin(Math.PI * k) * 160})`); op(c, lt > 1 + c.dataset.i * 0.45 ? Math.sin(Math.PI * k) : 0); });
       } },
-    { len: 12, // 15 the scale: 160,000+ palms, 9 sites, 11m m²
+    { len: 12, // 15 the scale: globe turns to Medina, then the region map with Khaybar
       build: () => {
-        let g = '';
-        for (let r = 0; r < 16; r++) for (let c = 0; c < 11; c++) { const x = 70 + c * 94 + (r % 2) * 47, y = 760 + r * 64; g += `<g class="tp" data-k="${(r * 11 + c) / 176 + rnd() * 0.08}" transform="translate(${x},${y})"><path d="${star8(26, 12)}" fill="${(r + c) % 2 ? '#2f7d4f' : '#3d9460'}"/><circle r="6" fill="#7b4f2e"/></g>`; }
-        return `<rect width="1080" height="1920" fill="url(#sandTop)"/>${[150, 470, 790].map(y => `<path d="M-20,${640 + y} L1100,${600 + y}" stroke="#b98a52" stroke-width="10" opacity=".5"/>`).join('')}${g}
-          <rect x="0" y="1370" width="1080" height="250" fill="rgba(11,61,46,.88)"/>
-          <text id="n15" x="540" y="1480" text-anchor="middle" font-size="110" fill="${C.gold2}">160 000+</text>
-          ${label('пальм · 9 участков · 11 млн м²', 540, 1548, 42)}${label('по данным на 2022 год', 540, 1598, 30, '#cbb98f')}`;
+        let d = '';
+        const N = 900, ga = Math.PI * (3 - Math.sqrt(5));
+        for (let i = 0; i < N; i++) { const y = 1 - (i / (N - 1)) * 2, r = Math.sqrt(1 - y * y), th = ga * i;
+          d += `<circle class="gd" data-lat="${Math.asin(y).toFixed(4)}" data-lon="${Math.atan2(Math.sin(th) * r, Math.cos(th) * r).toFixed(4)}" r="3.2" fill="#8fd3c2"/>`; }
+        return `<rect width="1080" height="1920" fill="url(#nightSky)"/>${stars(60)}
+          <g id="globe16"><circle cx="540" cy="1080" r="372" fill="#0d2a3a" opacity=".55"/><circle cx="540" cy="1080" r="376" fill="none" stroke="#8fd3c2" stroke-width="2" opacity=".4"/>${d}
+            <g id="pinG"><circle r="22" fill="${C.gold2}" opacity=".35"/><circle r="10" fill="${C.gold2}"/></g></g>
+          <g id="map16" opacity="0"><rect width="1080" height="1920" fill="url(#sandTop)"/>
+            <path d="M-20,700 C120,820 160,1000 120,1200 C80,1400 150,1600 60,1960 L-20,1960 Z" fill="#7fb6d8" opacity=".8"/>
+            <path id="route16" d="M560,1180 C560,1040 520,900 500,780" stroke="${C.green}" stroke-width="6" fill="none" stroke-dasharray="14 12"/>
+            <g transform="translate(560,1180)"><circle r="34" fill="${C.green}"/><path d="M-16,8 C-16,-14 16,-14 16,8 Z" fill="${C.gold2}"/>${label('Медина', 0, 80, 44, C.green)}</g>
+            <g id="kh16" transform="translate(500,780)"><path d="M0,0 C-26,-30 -26,-64 0,-64 C26,-64 26,-30 0,0 Z" fill="#a33a33"/><circle cy="-42" r="10" fill="#fff"/>${label('Хайбар', 0, 50, 44, C.green)}</g>
+            ${label('~150 км', 640, 980, 32, '#7a5a34')}</g>
+          <g id="band16" opacity="0"><rect x="0" y="1290" width="1080" height="290" fill="rgba(11,61,46,.9)"/>
+            <text id="n15" x="540" y="1410" text-anchor="middle" font-size="110" fill="${C.gold2}">160 000+</text>
+            ${label('пальм · 11 млн м²', 540, 1478, 42)}
+            <g transform="translate(470,1532)">${[...Array(9)].map((_, i) => `<g class="site" data-i="${i}" transform="translate(${(i - 4) * 64},0)"><path d="${star8(20, 9)}" fill="${C.gold}"/></g>`).join('')}</g>
+            ${label('9 участков', 930, 1544, 32, '#cbb98f')}</g>`;
       },
       anim(lt, L) {
-        cam(15, lerp(1.0, 1.1, smooth(lt / L)), 540, 1150);
-        const p = ramp(lt, 0.3, 5.0); Q(15, '.tp').forEach(t => op(t, ramp(p, +t.dataset.k, +t.dataset.k + 0.06)));
-        const n = ramp(lt, 0.5, 5.0); $('n15').textContent = fmt(160000 * n) + (n > 0.99 ? '+' : '');
-        Q(15, 'text').forEach(t => { if (!t.id) op(t, ramp(lt, 5.0, 5.8)); });
+        cam(16, 1, 540, 1080); twinkle(16, lt);
+        const turn = ramp(lt, 0, 3.2), lon0 = lerp(-0.6, 39.6 * Math.PI / 180, turn), lat0 = 24.5 * Math.PI / 180 * turn;
+        const zoom = ramp(lt, 3.4, 5.0), R = 370 * lerp(1, 3.2, zoom);
+        const proj = (la, lo) => { const dl = lo - lon0, z = Math.sin(la) * Math.sin(lat0) + Math.cos(la) * Math.cos(lat0) * Math.cos(dl);
+          return [540 + R * Math.cos(la) * Math.sin(dl), 1080 - R * (Math.sin(la) * Math.cos(lat0) - Math.cos(la) * Math.sin(lat0) * Math.cos(dl)), z]; };
+        if (lt < 5.6) Q(16, '.gd').forEach(c => { const [x, y, z] = proj(+c.dataset.lat, +c.dataset.lon); c.setAttribute('cx', x.toFixed(1)); c.setAttribute('cy', y.toFixed(1)); op(c, z > 0 ? 0.25 + 0.75 * z : 0); });
+        const [px, py] = proj(24.47 * Math.PI / 180, 39.61 * Math.PI / 180); setT($('pinG'), `translate(${px.toFixed(1)},${py.toFixed(1)}) scale(${1 + 0.3 * Math.sin(lt * 4)})`);
+        op($('globe16'), 1 - ramp(lt, 4.6, 5.4)); op($('map16'), ramp(lt, 4.6, 5.4));
+        const r = $('route16'); r.style.strokeDashoffset = (-lt * 20).toFixed(0); op($('kh16'), ramp(lt, 5.8, 6.4));
+        op($('band16'), ramp(lt, 6.4, 7.0));
+        const n = ramp(lt, 6.6, 9.0); $('n15').textContent = fmt(160000 * n) + (n > 0.99 ? '+' : '');
+        Q(16, '.site').forEach(e => op(e, ramp(lt, 7.5 + e.dataset.i * 0.18, 7.8 + e.dataset.i * 0.18)));
       } },
     { len: 5, // 16 award for the best Islamic waqf
       build: () => `<rect width="1080" height="1920" fill="url(#nightSky)"/>${stars(60)}
@@ -268,7 +321,7 @@ const V = {
           <circle r="190" fill="url(#glowG)"/><path d="${star8(150)}" fill="${C.gold}"/><path d="${star8(110)}" fill="${C.gold2}"/><circle r="62" fill="${C.gold}"/>
           <g transform="translate(0,22) scale(.09)">${palm('palm16', 1, [C.green, C.green2], [C.green, C.green], C.green)}</g></g>`,
       anim(lt, L) {
-        cam(16, lerp(1.0, 1.05, smooth(lt / L)), 540, 1150); twinkle(16, lt);
+        cam(17, lerp(1.0, 1.05, smooth(lt / L)), 540, 1150); twinkle(17, lt);
         const a = ramp(lt, 0.2, 1.6); setT($('med16'), `translate(540,${lerp(1500, 1120, a)}) scale(${lerp(0.6, 1, a)})`); op($('med16'), a);
         setT($('rays16'), `translate(540,1120) rotate(${lt * 6})`); op($('rays16'), ramp(lt, 1.0, 2.0));
       } },
@@ -281,7 +334,7 @@ const V = {
         <g id="hand17"><image href="assets/takaful_hand.png" x="382" y="886" width="316" height="554"/></g>
         <path d="M-40,1600 L1120,1600 L1120,1960 L-40,1960 Z" fill="#141b33"/>`,
       anim(lt, L) {
-        cam(17, lerp(1.0, 1.05, smooth(lt / L)), 540, 1150); twinkle(17, lt);
+        cam(18, lerp(1.0, 1.05, smooth(lt / L)), 540, 1150); twinkle(18, lt);
         op($('arch17'), ramp(lt, 0.3, 1.6));
         const a = ramp(lt, 5.5, 6.8); setT($('hand17'), `translate(540,1163) scale(${lerp(0.85, 1, a)}) translate(-540,-1163)`); op($('hand17'), a);
         op($('halo17'), 0.45 + 0.2 * Math.sin(lt * 2));
@@ -294,34 +347,58 @@ const V = {
         <g transform="translate(40,1900)">${palm('p18a', 1.0, ['#22331f', '#283b24'], ['#2a2219', '#2a2219'], '#2a2219')}</g>
         <g transform="translate(1050,1920)">${palm('p18b', 0.9, ['#22331f', '#283b24'], ['#2a2219', '#2a2219'], '#2a2219')}</g>`,
       anim(lt, L) {
-        cam(18, lerp(1.1, 1.0, smooth(lt / L)), 540, 1300);
+        cam(19, lerp(1.1, 1.0, smooth(lt / L)), 540, 1300);
         setT($('sun18'), `translate(0,${lt * 14})`); sway(['p18a', 'p18b'], lt);
       } },
   ],
-  cues: [
-    { ru: `Медина. Город Пророка ${SAL}. Здесь работает организация, которая заботится о сиротах этого благословенного города` },
-    { ru: 'Благотворительная ассоциация «Такафуль» по опеке сирот Мединского региона. «Такафуль» по-арабски — «взаимная забота»' },
-    { ru: 'Некоммерческая общественная организация, официально зарегистрированная в Национальном центре некоммерческого сектора Саудовской Аравии' },
-    { ru: 'Ассоциация берёт на себя полную заботу о сиротах и об их матерях. По данным ассоциации — это тысячи сирот и их матерей' },
-    { ru: 'Первое направление: быт.<br>Содержание семей, продукты, одежда, мебель для домов сирот' },
-    { ru: 'Второе: здоровье. Лечение и медицинская страховка — по последним данным, больше чем для 2&nbsp;000&nbsp;человек' },
-    { ru: 'Третье: учёба. Поступление в университеты, курсы английского и компьютера. За один год 1&nbsp;400+&nbsp;сирот прошли 1&nbsp;550+&nbsp;занятий' },
-    { ru: 'Четвёртое: жильё. Проект «Искан Такафуль» строит и ремонтирует дома для самых нуждающихся семей' },
-    { ru: 'Для детей — клуб «Такафуль» площадью 10&nbsp;000&nbsp;м²: лаборатории и учебная академия' },
-    { ru: 'Помощь сиротам нужна каждый год. Поэтому «Такафуль» делает ставку на вакфы — имущество, которое приносит доход постоянно' },
-    { ru: 'В вакф принимают землю, дома, квартиры и магазины. В 2017&nbsp;году открыт инвестиционный вакф в недвижимость на 100&nbsp;млн риалов в пользу сирот' },
-    { ar: 'نَخِيلُ الْيَتَامَى', ru: 'В том же году — проект «Нахиль аль-ятама», «Пальмы сирот». Первые 100&nbsp;пальм пожертвовал эмир Медины' },
-    { ru: 'Пальму сажают на ферме вакфа, ухаживают за ней до первого урожая и записывают на имя дарителя' },
-    { ru: 'Урожай фиников продают, а доход идёт на нужды сирот. И так из года в год' },
-    { ru: 'К 2022&nbsp;году — больше 160&nbsp;000&nbsp;пальм на 9&nbsp;участках, больше 11&nbsp;млн&nbsp;м², в том числе фермы в Хайбаре' },
-    { ru: 'Проект получил награду<br>за лучший исламский вакф' },
-    { ar: 'أَنَا وَكَافِلُ الْيَتِيمِ فِي الْجَنَّةِ هَكَذَا', ru: `Пророк ${SAL} сказал: «Я и тот, кто опекает сироту, будем в Раю вот так», — и показал указательным и средним пальцами`, src: 'аль-Бухари, 5304' },
-    { ru: 'Забота о сироте — путь к Раю, а пальма в Медине может стать садакой, которая не прекращается' },
-  ],
-  outroLen: 3.5,
+  cues: [null, null, null, null, null, null, null, null, null, null, null, null,
+    { ar: 'نَخِيلُ الْيَتَامَى', ru: '' }, null, null, null, null,
+    { ar: 'أَنَا وَكَافِلُ الْيَتِيمِ فِي الْجَنَّةِ هَكَذَا', ru: '', src: 'аль-Бухари, 5304' }, null],
+  // source line per scene (small, above the badge)
+  sources: ['SPA, 2022', '', '', 'ncnp.gov.sa · № 590', 'Arab News, 2017', '', 'SPA, 2025', 'Arab News', 'Arab News', 'Youm7, 2017', '',
+            'SPA, 2017', 'SPA · Arab News, 2017', '', '', 'SPA, 2022 · Al-Eqtisadiah', 'Sabq', '', ''],
+  outroLen: 3.0,
   tag: { ar: '', ru: '' },
 };
 startVideo(V);
+// kinetic subtitles, chapter chips and source lines run in real time (seconds of the final video)
+{ const base = window.render, KN = window.KNOTS || [], LS = window.LINE_STARTS || [];
+  const sceneAt = tr => { let i = 0; while (i + 1 < KN.length - 1 && tr >= KN[i + 1][0]) i++; return i; };
+  const CH = { 5: ['1/4', 'Быт'], 6: ['2/4', 'Здоровье'], 7: ['3/4', 'Учёба'], 8: ['4/4', 'Жильё'] };
+  const ks = $('ks'); let shown = '';
+  window.render = tr => { base(tr);
+    const si = sceneAt(tr);
+    // subtitles: the chunk being spoken
+    let html = '', o = 0, y = 0;
+    for (let i = 0; i < SUBS.length && LS.length; i++) {
+      const T = tr - LS[i], C = SUBS[i]; if (T < -0.3 || T > C[C.length - 1].slice(-1)[0][2] + 0.6) continue;
+      for (let c = 0; c < C.length; c++) {
+        const st = C[c][0][1] - 0.18, en = c + 1 < C.length ? C[c + 1][0][1] - 0.18 : C[c].slice(-1)[0][2] + 0.5;
+        if (T < st || T >= en) continue;
+        o = ramp(T, st, st + 0.16) * (c + 1 < C.length ? 1 : 1 - ramp(T, en - 0.3, en)); y = (1 - ramp(T, st, st + 0.22)) * 14;
+        html = C[c].map(([w, a, b, k], j) => { const on = T >= a - 0.04, act = on && T < b + 0.08;
+          const col = act ? '#f0d28a' : on ? (k ? '#f0d28a' : '#fbf6ec') : 'rgba(251,246,236,.66)';
+          const sc = act ? -4 : 0, ww = w.replace('ﷺ', '<span class="sal2">ﷺ</span>');
+          return `<span class="${k ? 'k' : ''}" style="color:${col};transform:translateY(${sc}px)">${ww}</span>`; }).join(' ');
+      }
+    }
+    if (html !== shown) { ks.innerHTML = html; shown = html; }
+    ks.style.opacity = o.toFixed(3); ks.style.transform = `translateY(${y.toFixed(1)}px)`;
+    ks.style.top = (si === 12 || si === 17 ? 520 : 230) + 'px';
+    // chapter chip with progress
+    const ch = $('chap'), inCh = CH[si];
+    if (KN.length) {
+      const a = ramp(tr, KN[5][0] + 0.2, KN[5][0] + 0.7) * (1 - ramp(tr, KN[9][0] - 0.5, KN[9][0]));
+      ch.style.opacity = a.toFixed(3);
+      if (inCh) ch.querySelector('.c').innerHTML = `<b>${inCh[0]}</b>${inCh[1]}`;
+      ch.querySelectorAll('u').forEach((u, k) => { const s0 = KN[5 + k][0], s1 = KN[6 + k][0]; u.style.width = (100 * clamp((tr - s0) / (s1 - s0))).toFixed(1) + '%'; });
+      // source line
+      const src = V.sources[si] || '', sl = $('srcl');
+      if (sl.dataset.t !== src) { sl.innerHTML = src ? '<span>Источник: ' + src + '</span>' : ''; sl.dataset.t = src; }
+      const s0 = KN[si][0], s1 = KN[si + 1][0];
+      sl.style.opacity = src ? (ramp(tr, s0 + 1.2, s0 + 1.8) * (1 - ramp(tr, s1 - 0.6, s1 - 0.1)) * 0.95).toFixed(3) : '0';
+    }
+  }; }
 { const base = window.render; window.render = tr => { base(tr);
   const out = window.TOTAL - V.outroLen, a = ramp(tr, out + 1.0, out + 1.7);
   const el = $('wa'); el.style.opacity = a.toFixed(3); el.style.transform = `translateY(${(1 - a) * 18}px)`; }; }
