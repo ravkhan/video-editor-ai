@@ -124,7 +124,7 @@ const V = {
         document.querySelectorAll('#s4 .yr').forEach(r => { const p = ((lt - r.dataset.i * 1.8) % 5.4) / 2.2, k = clamp(p);
           r.setAttribute('r', (10 + k * 300).toFixed(0)); op(r, p > 0 && p < 1 ? 0.6 * (1 - k) : 0); });
       } },
-    { len: 7, // how it works: message, planting, video report
+    { len: 7, // how it works: message, planting, certificate
       build: () => `<rect width="1080" height="1920" fill="url(#greenBg)"/><rect width="1080" height="1920" fill="url(#khatam)" opacity=".5"/>
         <path id="path5" d="M200,1230 C330,1100 420,1100 540,1230 C660,1360 750,1360 880,1230" fill="none" stroke="${C.gold}" stroke-width="5" stroke-dasharray="4 16" stroke-linecap="round"/>
         <g id="st5a" transform="translate(200,1230) scale(.78)">${phone(`<path d="M-70,-120 L70,-120 Q84,-120 84,-106 L84,-40 Q84,-26 70,-26 L-30,-26 L-56,0 L-52,-26 L-70,-26 Q-84,-26 -84,-40 L-84,-106 Q-84,-120 -70,-120 Z" fill="${C.green2}"/>
@@ -135,9 +135,13 @@ const V = {
           <g id="sap5" transform="translate(0,62)"><path d="M0,0 L0,-120" stroke="#6b8f3e" stroke-width="10" stroke-linecap="round"/>
             ${[-60, -20, 20, 60].map((a, i) => `<path transform="translate(0,-120) rotate(${a - 90})" d="M0,0 C20,-14 60,-14 90,6 C60,-2 20,2 0,8 Z" fill="${i % 2 ? '#3d9460' : '#2f7d4f'}"/>`).join('')}</g>
           <g transform="translate(92,-92)"><path d="${star8(30)}" fill="${C.gold}"/></g></g>
-        <g id="st5c" transform="translate(880,1230) scale(.78)">${phone(`<rect x="-80" y="-150" width="160" height="230" rx="10" fill="#0f4a37"/>
-          <circle cx="0" cy="-36" r="44" fill="#f3ede3" opacity=".9"/><path d="M-14,-60 L24,-36 L-14,-12 Z" fill="${C.green}"/>
-          <rect x="-70" y="100" width="140" height="16" rx="8" fill="#d9cfbd"/><rect x="-70" y="128" width="96" height="16" rx="8" fill="${C.gold}"/>`)}</g>`,
+        <g id="st5c" transform="translate(880,1230) scale(.78)"><rect x="-130" y="-175" width="260" height="350" rx="10" fill="#fbf6ec" stroke="${C.gold}" stroke-width="6"/>
+          <rect x="-112" y="-157" width="224" height="314" rx="6" fill="none" stroke="${C.gold}" stroke-width="2" opacity=".6"/>
+          <g transform="translate(0,-82) scale(.9)">${palm('cp5', 0.12)}</g>
+          <rect x="-80" y="-60" width="160" height="14" rx="7" fill="${C.green}"/>
+          ${[-20, 6, 32].map(y => `<rect x="-90" y="${y}" width="${y === 32 ? 120 : 180}" height="10" rx="5" fill="#d9cfbd"/>`).join('')}
+          <g transform="translate(62,110)"><path d="M-14,20 L-24,62 L-6,52 L4,66 L10,24 Z M14,20 L24,62 L6,52 L-4,66 L-10,24 Z" fill="#8c2f2a"/>
+            <path d="${star8(40)}" fill="${C.gold}"/><path d="${star8(26)}" fill="${C.gold2}"/></g></g>`,
       anim(lt, L) {
         cam(5, lerp(1.0, 1.04, smooth(lt / L)), 540, 1230);
         [['st5a', 200, 0.3], ['st5b', 540, 2.0], ['st5c', 880, 3.7]].forEach(([id, x, t0], i) => {
@@ -166,7 +170,7 @@ const V = {
     { ar: 'أَنَا وَكَافِلُ الْيَتِيمِ فِي الْجَنَّةِ هَكَذَا', ru: `Пророк ${SAL} сказал: «Я и тот, кто опекает сироту, будем в Раю вот так», — и показал двумя пальцами`, src: 'аль-Бухари, 5304' },
     { ru: 'Пальма живёт десятки лет,<br>и её урожай идёт на помощь сиротам' },
     { ru: 'Вы не просто сажаете дерево —<br>вы годами участвуете в жизни сирот' },
-    { ru: 'Напишите нам — мы посадим пальму с вашим намерением и пришлём видеоотчёт с именем' },
+    { ru: 'Напишите нам — мы посадим пальму<br>с вашим намерением и выдадим<br>сертификат о посадке' },
     { ru: 'Пусть ваша садака растёт.<br>Напишите «Пальма» в директ' },
   ],
   outroLen: 3,
