@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>صدقة — «Ифтар постящемуся»</title>
+<link rel="stylesheet" href="../common/base.css"></head>
+<body><div id="stage"><svg id="svg" viewBox="0 0 1080 1920" width="1080" height="1920" xmlns="http://www.w3.org/2000/svg"></svg>
+<div id="scrim"></div><div id="cues"></div><div id="wm"><img src="../common/logo-badge.png" alt=""></div>
+<div id="outro"><img src="../common/logo.jpg" alt=""><div class="tag"><div class="a"></div><div class="r"></div></div></div></div>
+<script src="timing.js"></script>
+<script src="../common/engine.js"></script>
+<script>
+// «Ифтар постящемуся»: sunset in Medina, the adhan, and the reward of feeding a fasting person.
+function stars(n, y1 = 1100) { let s = ''; for (let i = 0; i < n; i++) s += `<circle class="st" data-p="${(rnd() * 6).toFixed(2)}" cx="${(rnd() * 1080).toFixed(0)}" cy="${(rnd() * y1).toFixed(0)}" r="${(0.8 + rnd() * 2.2).toFixed(1)}" fill="#fff"/>`; return s; }
+const twinkle = (sc, lt) => document.querySelectorAll(`#s${sc} .st`).forEach(s => op(s, 0.35 + 0.65 * Math.abs(Math.sin(lt * 1.2 + +s.dataset.p))));
+// faceless person sitting cross-legged on the floor, base at 0,0 (height ~ 230*s)
+const seated = (fill, s = 1, cls = '') => `<g class="${cls}" transform="scale(${s})"><path d="M-78,0 C-82,-40 -58,-140 -38,-168 C-26,-184 26,-184 38,-168 C58,-140 82,-40 78,0 Z" fill="${fill}"/>
+  <path d="M-30,-180 C-36,-214 -24,-246 0,-247 C24,-246 36,-214 30,-180 C22,-168 -22,-168 -30,-180 Z" fill="${fill}"/></g>`;
+// minaret, base at 0,0; `lit` group glows after the adhan
+function minaret(h, w = 46, col = '#4a2c2a', lit = '') {
+  const b = [0.45, 0.72].map(k => `<rect x="${-w * 0.85}" y="${-h * k - 14}" width="${w * 1.7}" height="14" fill="${col}"/>` +
+    (lit ? `<rect class="${lit}" x="${-w * 0.8}" y="${-h * k - 30}" width="${w * 1.6}" height="10" rx="5" fill="#bff2d2" opacity="0"/>` : '')).join('');
+  return `<g><rect x="${-w / 2}" y="${-h}" width="${w}" height="${h}" fill="${col}"/>${b}
+    <path d="M${-w / 2},${-h} L0,${-h - w * 1.9} L${w / 2},${-h} Z" fill="${col}"/><rect x="-3" y="${-h - w * 1.9 - 30}" width="6" height="30" fill="${col}"/>
+    <path d="M6,${-h - w * 1.9 - 52} a14,14 0 1,0 0,24 a10,10 0 1,1 0,-24 Z" fill="${col}"/></g>`;
+}
+const plateDates = (n = 3, fruit = 'url(#dateFruitG)', s = 1) => { let d = '';
+  for (let k = 0; k < n; k++) d += `<ellipse cx="${(k - (n - 1) / 2) * 34}" cy="${-12 - (k % 2) * 6}" rx="16" ry="26" fill="${fruit}" transform="rotate(${(k - 1) * 18} ${(k - (n - 1) / 2) * 34} ${-12 - (k % 2) * 6})"/>`;
+  return `<g transform="scale(${s})"><ellipse rx="78" ry="22" fill="#f6efe2" stroke="#d8ccb4" stroke-width="3"/>${d}</g>`; };
+const cup = (s = 1) => `<g transform="scale(${s})"><path d="M-24,-60 L24,-60 L18,0 L-18,0 Z" fill="#e8f6fa" stroke="#9fcfdc" stroke-width="3"/><path d="M-20,-34 L20,-34 L17,-3 L-17,-3 Z" fill="#9ed6e6"/></g>`;
+// a long sufra seen at a low angle, centred at 0,0
+const sufra = (w, h, seed = 0) => { let it = '';
+  for (let x = -w / 2 + 70, k = seed; x < w / 2 - 40; x += 120, k++) it += k % 2 ? `<g transform="translate(${x},${h * 0.1})">${plateDates(3, 'url(#dateFruitG)', h / 120)}</g>` : `<g transform="translate(${x},${h * 0.25})">${cup(h / 140)}</g>`;
+  return `<path d="M${-w / 2},${-h / 2} L${w / 2},${-h / 2} L${w / 2 + 20},${h / 2} L${-w / 2 - 20},${h / 2} Z" fill="#f4ecdc"/><path d="M${-w / 2 - 20},${h / 2} L${w / 2 + 20},${h / 2}" stroke="#c9463d" stroke-width="6"/>${it}`; };
+// Prophet's Mosque skyline, ground line at 0
+const skyline = (col, lit = '') => `<rect x="-60" y="-150" width="1200" height="160" fill="${col}"/>
+  <path d="M600,-150 C600,-262 760,-262 760,-150 Z" fill="${col}"/><rect x="676" y="-300" width="8" height="40" fill="${col}"/>
+  ${[[120, 380], [330, 440], [880, 420], [1010, 340]].map(([x, h]) => `<g transform="translate(${x},-140)">${minaret(h, 44, col, lit)}</g>`).join('')}`;
+
+const V = {
+  defs: `
+    <linearGradient id="sunsetG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3566"/><stop offset=".45" stop-color="#c8617a"/><stop offset=".8" stop-color="#f19a5c"/><stop offset="1" stop-color="#f8c77d"/></linearGradient>
+    <linearGradient id="floorG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9b88a"/><stop offset="1" stop-color="#c98d66"/></linearGradient>
+    <linearGradient id="eveSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#16203e"/><stop offset=".6" stop-color="#4a3e6a"/><stop offset="1" stop-color="#d98a5e"/></linearGradient>
+    <linearGradient id="nightG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0c1431"/><stop offset="1" stop-color="#2a3560"/></linearGradient>
+    <linearGradient id="nightFloor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9cdb4"/><stop offset="1" stop-color="#a99d86"/></linearGradient>
+    <radialGradient id="sunG"><stop offset="0" stop-color="#fff2c4"/><stop offset=".55" stop-color="#ffd27a"/><stop offset="1" stop-color="#f6a95a"/></radialGradient>
+    <radialGradient id="rutabG" cx=".4" cy=".35"><stop offset="0" stop-color="#f2b35c"/><stop offset=".6" stop-color="#c9772e"/><stop offset="1" stop-color="#8a4a1c"/></radialGradient>`,
+  scenes: [
+    { len: 6, // sunset over Medina, people already seated along the sufras
+      build: () => {
+        let rows = '';
+        [[1390, 0.42, 700], [1500, 0.55, 860], [1640, 0.7, 1040]].forEach(([y, s, w], r) => {
+          let ppl = ''; for (let x = -w / 2 + 50; x < w / 2; x += 150 * s) ppl += `<g transform="translate(${x.toFixed(0)},${-40 * s})">${seated(['#fbfaf6', '#efe6d4', '#f6f1e6'][Math.abs(x / 10 | 0) % 3], s)}</g>`;
+          rows += `<g transform="translate(540,${y})">${ppl}<g transform="translate(0,${-10 * s})">${sufra(w, 70 * s, r)}</g></g>`; });
+        return `<rect width="1080" height="1920" fill="url(#sunsetG)"/>
+          <circle id="sunGlow1" cx="540" cy="1000" r="420" fill="url(#glowG)" opacity=".6"/><circle id="sun1" cx="540" cy="1000" r="130" fill="url(#sunG)"/>
+          <g transform="translate(0,1200)">${skyline('#4a2c2a')}</g><rect y="1200" width="1080" height="720" fill="url(#floorG)"/>${rows}`;
+      },
+      anim(lt, L) {
+        cam(1, lerp(1.0, 1.07, smooth(lt / L)), 540, 1300);
+        const y = lerp(990, 1080, smooth(lt / L)); $('sun1').setAttribute('cy', y.toFixed(1)); $('sunGlow1').setAttribute('cy', y.toFixed(1));
+      } },
+    { len: 5, // close to the sufra: dates and water waiting, the sun almost gone
+      build: () => `<rect width="1080" height="1920" fill="url(#sunsetG)"/>
+          <circle id="sun2" cx="760" cy="1060" r="110" fill="url(#sunG)"/>
+          <g transform="translate(0,1130) scale(1)">${skyline('#3e2624')}</g>
+          <path d="M0,1130 L1080,1130 L1080,1920 L0,1920 Z" fill="url(#floorG)"/>
+          <path d="M140,1180 L940,1180 L1120,1920 L-40,1920 Z" fill="#f4ecdc"/><path d="M140,1180 L-40,1920 M940,1180 L1120,1920" stroke="#c9463d" stroke-width="8"/>
+          <g transform="translate(330,1300)">${plateDates(3, 'url(#dateFruitG)', 1.5)}</g><g transform="translate(740,1300)">${plateDates(3, 'url(#dateFruitG)', 1.5)}</g>
+          <g transform="translate(540,1330)">${cup(1.6)}</g><g transform="translate(200,1470)">${waterBottle(1.5)}</g><g transform="translate(880,1470)">${waterBottle(1.5)}</g>
+          <g transform="translate(-30,1900)">${seated('#fbfaf6', 2.2)}</g><g transform="translate(1110,1900)">${seated('#efe6d4', 2.2)}</g>`,
+      anim(lt, L) {
+        cam(2, lerp(1.08, 1.0, smooth(lt / L)), 540, 1400);
+        $('sun2').setAttribute('cy', lerp(1060, 1150, smooth(lt / L)).toFixed(1));
+      } },
+    { len: 10, // the adhan, and the Sunnah of breaking the fast
+      build: () => {
+        const rings = [0, 1, 2, 3].map(i => `<circle class="ring" data-i="${i}" cx="210" cy="920" r="40" fill="none" stroke="#f6e7bf" stroke-width="5" opacity="0"/>`).join('');
+        const item = (id, x, inner, label) => `<g id="${id}" transform="translate(${x},1380)" opacity="0"><circle r="120" fill="url(#glowG)" opacity=".5"/><path d="${star8(104, 84)}" fill="#1b2a48" stroke="${C.gold}" stroke-width="5"/>
+          <circle r="70" fill="#22345a"/>${inner}<text y="160" text-anchor="middle" font-family="Lora" font-size="30" fill="#f6e7bf">${label}</text></g>`;
+        return `<rect width="1080" height="1920" fill="url(#eveSky)"/>${stars(40, 900)}
+          <g transform="translate(210,1180)">${minaret(560, 64, '#2a2036', 'mlit')}</g>${rings}
+          <g transform="translate(0,1180)"><rect y="0" width="1080" height="740" fill="#3a2c3a"/></g>
+          ${item('it1', 190, `<g transform="translate(0,22)">${plateDates(3, 'url(#rutabG)', 0.8)}</g>`, 'Свежие финики')}
+          ${item('it2', 540, `<g transform="translate(0,22)">${plateDates(3, 'url(#dateFruitG)', 0.8)}</g>`, 'Сушёные финики')}
+          ${item('it3', 890, `<g transform="translate(0,30)">${cup(1)}</g>`, 'Глоток воды')}`;
+      },
+      anim(lt, L) {
+        cam(3, lerp(1.0, 1.05, smooth(lt / L)), 540, 1200); twinkle(3, lt);
+        document.querySelectorAll('#s3 .mlit').forEach(e => op(e, ramp(lt, 0.4, 1.2) * (0.8 + 0.2 * Math.sin(lt * 4))));
+        document.querySelectorAll('#s3 .ring').forEach(r => { const q = ((lt - 0.6) / 2.4 + +r.dataset.i / 4); const f = q - Math.floor(q);
+          r.setAttribute('r', lerp(40, 520, f).toFixed(0)); op(r, lt > 0.6 ? 0.6 * (1 - f) * (1 - ramp(lt, 7, 9)) : 0); });
+        [1.6, 4.3, 7.0].forEach((a, i) => { const k = ramp(lt, a, a + 0.8); op($('it' + (i + 1)), k);
+          setT($('it' + (i + 1)), `translate(${[190, 540, 890][i]},${1380 + (1 - k) * 40}) scale(${lerp(0.85, 1, k)})`); });
+      } },
+    { len: 10, // whoever feeds a fasting person gets the same reward
+      build: () => {
+        let ppl = '', th = '';
+        const P = []; for (let r = 0; r < 3; r++) for (let k = 0; k < 6 + r; k++) P.push([90 + (900 / (5 + r)) * k, 1290 + r * 130, 0.42 + r * 0.06]);
+        P.forEach(([x, y, s], i) => { th += `<path class="th" data-i="${i}" d="M540,1010 Q${(540 + x) / 2},${y - 260} ${x.toFixed(0)},${(y - 230 * s).toFixed(0)}" stroke="${C.gold2}" stroke-width="3" fill="none" stroke-dasharray="900" stroke-dashoffset="900" opacity=".75"/>`;
+          ppl += `<g transform="translate(${x.toFixed(0)},${y})">${seated('#f3ede3', s)}<circle class="lt4" data-i="${i}" cy="${(-280 * s).toFixed(0)}" r="16" fill="#fff3c8" opacity="0"/><circle class="lg4" data-i="${i}" cy="${(-280 * s).toFixed(0)}" r="46" fill="url(#glowG)" opacity="0"/></g>`; });
+        return `<rect width="1080" height="1920" fill="url(#nightG)"/>${stars(70, 1200)}
+          <g id="star4" transform="translate(540,800)"><circle r="170" fill="url(#glowG)"/><path d="${star8(70, 54)}" fill="${C.gold2}"/></g>
+          ${th}<g transform="translate(540,1030)">${plateDates(5, 'url(#dateFruitG)', 1.1)}</g><circle id="give4" cx="540" cy="1010" r="140" fill="url(#glowG)" opacity=".6"/>${ppl}`;
+      },
+      anim(lt, L) {
+        cam(4, lerp(1.0, 1.05, smooth(lt / L)), 540, 1200); twinkle(4, lt);
+        const n = document.querySelectorAll('#s4 .th').length;
+        document.querySelectorAll('#s4 .th').forEach(p => { const d = 1.2 + +p.dataset.i * 0.22; p.setAttribute('stroke-dashoffset', lerp(900, 0, ramp(lt, d, d + 1.1)).toFixed(0)); });
+        document.querySelectorAll('#s4 .lt4, #s4 .lg4').forEach(c => { const d = 2.2 + +c.dataset.i * 0.22; op(c, ramp(lt, d, d + 0.5) * (0.85 + 0.15 * Math.sin(lt * 3 + +c.dataset.i))); });
+        const k = ramp(lt, 2.2, 2.2 + n * 0.22 + 0.5); setT($('star4'), `translate(540,800) scale(${lerp(0.25, 1.15, k)}) rotate(${lt * 6})`);
+        op($('give4'), 0.5 + 0.15 * Math.sin(lt * 2));
+      } },
+    { len: 7, // reward for every date and every sip
+      build: () => {
+        let it = '', sp = '';
+        for (let k = 0; k < 6; k++) { it += `<g class="pop5" data-d="${(0.8 + k * 0.35).toFixed(2)}" transform="translate(${150 + k * 156},1280)" opacity="0">${plateDates(3, 'url(#dateFruitG)', 0.8)}</g>`;
+          it += `<g class="pop5" data-d="${(3.2 + k * 0.35).toFixed(2)}" transform="translate(${150 + k * 156},1470)" opacity="0">${cup(1.1)}</g>`; }
+        for (let k = 0; k < 12; k++) sp += `<g class="sp5" data-k="${k}"><circle r="34" fill="url(#glowG)"/><path d="${star8(14, 10)}" fill="${C.gold2}"/></g>`;
+        return `<rect width="1080" height="1920" fill="url(#nightG)"/>${stars(60, 1000)}
+          <path id="moon5" d="M560,720 a110,110 0 1,0 0,220 a86,86 0 1,1 0,-220 Z" fill="${C.gold2}" opacity=".15"/>
+          <path d="M40,1180 L1040,1180 L1080,1560 L0,1560 Z" fill="#f4ecdc"/><path d="M0,1560 L1080,1560" stroke="#c9463d" stroke-width="8"/>${it}${sp}`;
+      },
+      anim(lt, L) {
+        cam(5, lerp(1.04, 1.0, smooth(lt / L)), 540, 1200); twinkle(5, lt);
+        document.querySelectorAll('#s5 .pop5').forEach(g => { const k = ramp(lt, +g.dataset.d, +g.dataset.d + 0.4); op(g, k);
+          const tr = g.getAttribute('transform').replace(/ scale\(.*\)/, ''); g.setAttribute('transform', `${tr} scale(${lerp(0.6, 1, k)})`); });
+        document.querySelectorAll('#s5 .sp5').forEach(s => { const k = +s.dataset.k, d = (k < 6 ? 0.8 : 3.2 - 6 * 0.35) + k * 0.35, q = ramp(lt, d + 0.2, d + 1.6);
+          const x0 = 150 + (k % 6) * 156, y0 = k < 6 ? 1230 : 1400, a = (k / 11 - 0.5) * 2.4 + Math.PI;
+          const x1 = 560 + Math.cos(a) * 108 - 0, y1 = 830 + Math.sin(a) * 108;
+          setT(s, `translate(${lerp(x0, x1, q).toFixed(1)},${(lerp(y0, y1, q) - Math.sin(Math.PI * q) * 120).toFixed(1)})`); op(s, ramp(lt, d + 0.2, d + 0.5) * (1 - 0.4 * ramp(lt, d + 1.6, d + 2.4))); });
+        op($('moon5'), lerp(0.15, 1, ramp(lt, 4.5, 6.5)));
+      } },
+    { len: 6, // Medina after maghrib: your iftar waiting for the pilgrims
+      build: () => {
+        let rows = '';
+        [[1420, 0.45, 760], [1560, 0.6, 940]].forEach(([y, s, w], r) => {
+          let ppl = ''; for (let x = -w / 2 + 50; x < w / 2; x += 150 * s) ppl += `<g transform="translate(${x.toFixed(0)},${-40 * s})">${seated(['#fbfaf6', '#efe6d4'][Math.abs(x / 10 | 0) % 2], s)}</g>`;
+          rows += `<g transform="translate(540,${y})">${ppl}<g transform="translate(0,${-10 * s})">${sufra(w, 70 * s, r)}</g></g>`; });
+        let um = ''; [120, 330, 750, 960].forEach(x => um += `<g transform="translate(${x},1300)"><rect x="-5" y="-300" width="10" height="300" fill="url(#poleG)"/><path d="M-14,-300 L14,-300 L6,-420 L-6,-420 Z" fill="#efe7d6"/></g>`);
+        return `<rect width="1080" height="1920" fill="url(#nightG)"/>${stars(60, 900)}
+          <path d="M860,640 a70,70 0 1,0 0,140 a54,54 0 1,1 0,-140 Z" fill="${C.gold2}"/>
+          <circle cx="540" cy="1120" r="520" fill="url(#glowG)" opacity=".25"/>
+          <g transform="translate(0,1200)"><rect x="-60" y="-150" width="1200" height="160" fill="#efe4cc"/>
+            ${[[120, 380], [330, 440], [880, 420], [1010, 340]].map(([x, h]) => `<g transform="translate(${x},-140)">${minaret(h, 44, '#efe4cc', 'n6')}</g>`).join('')}
+            <path d="M600,-150 C600,-262 760,-262 760,-150 Z" fill="#2f8a5b"/><rect x="676" y="-300" width="8" height="40" fill="${C.gold}"/>
+            ${[...Array(9)].map((_, i) => `<rect x="${30 + i * 115}" y="-110" width="40" height="70" rx="20" fill="#ffd98a" opacity=".85"/>`).join('')}</g>
+          <rect y="1200" width="1080" height="720" fill="url(#nightFloor)"/>${um}${rows}`;
+      },
+      anim(lt, L) {
+        cam(6, lerp(1.08, 1.0, smooth(lt / L)), 540, 1300); twinkle(6, lt);
+        document.querySelectorAll('#s6 .n6').forEach(e => op(e, 0.75 + 0.25 * Math.sin(lt * 3)));
+      } },
+  ],
+  cues: [
+    { ru: 'Солнце садится над Мединой.<br>Тысячи людей весь день не ели и не пили' },
+    { ru: 'Они ждут одного звука' },
+    { ru: 'Пророк, мир ему, разговлялся свежими финиками. Если их не было — сушёными. А если не было и их — несколькими глотками воды', src: 'Абу Дауд, ат-Тирмизи' },
+    { ar: 'مَنْ فَطَّرَ صَائِمًا كَانَ لَهُ مِثْلُ أَجْرِهِ، غَيْرَ أَنَّهُ لَا يَنْقُصُ مِنْ أَجْرِ الصَّائِمِ شَيْئًا', ru: '«Кто накормит постящегося, тому будет такая же награда, как и ему, и награда постящегося ничуть не уменьшится»', src: 'Хадис, ат-Тирмизи' },
+    { ru: 'Сколько постящихся — столько наград.<br>За каждый финик. За каждый глоток воды' },
+    { ru: 'В этот Рамадан твой ифтар может ждать паломников у Мечети Пророка' },
+  ],
+  outroLen: 4,
+  tag: { ar: 'مَنْ فَطَّرَ صَائِمًا', ru: 'Накорми постящегося' },
+};
+startVideo(V);
+</script></body></html>

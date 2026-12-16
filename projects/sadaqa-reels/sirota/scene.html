@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>صدقة — «Рядом с Пророком ﷺ»</title>
+<link rel="stylesheet" href="../common/base.css">
+<style>
+  .cue .ru .sal { font-family: Amiri; font-weight: 700; color: #f0d68f; font-size: 40px; }
+  #outro .tag { display: none; }  /* end card: the logo alone */
+</style></head>
+<body><div id="stage"><svg id="svg" viewBox="0 0 1080 1920" width="1080" height="1920" xmlns="http://www.w3.org/2000/svg"></svg>
+<div id="scrim"></div><div id="cues"></div><div id="wm"><img src="../common/logo-badge.png" alt=""></div>
+<div id="outro"><img src="../common/logo.jpg" alt=""><div class="tag"><div class="a"></div><div class="r"></div></div></div></div>
+<script src="timing.js"></script>
+<script src="../common/engine.js"></script>
+<script>
+// «Рядом с Пророком ﷺ»: a palm planted in Medina whose harvest goes to help orphans.
+const SAL = '<span class="sal">صَلَّى ٱللّٰهُ عَلَيْهِ وَسَلَّمَ</span>';
+// child seen from behind (faceless), standing on 0,0, ~ 230 px tall at s = 1
+const child = (fill, s = 1, id = '') => `<g id="${id}" transform="scale(${s})">
+  <path d="M-38,0 C-42,-70 -44,-140 -32,-170 C-26,-184 26,-184 32,-170 C44,-140 42,-70 38,0 Z" fill="${fill}"/>
+  <circle cx="0" cy="-205" r="30" fill="${fill}"/></g>`;
+// distant Medina skyline: green dome and minarets, base on y = 0
+const skyline = (col = '#2f8a5b', wall = '#efe7d6', k = 1) => `<g transform="scale(${k})">
+  <rect x="-330" y="-170" width="660" height="170" fill="${wall}"/>
+  <path d="M-90,-170 C-90,-300 90,-300 90,-170 Z" fill="${col}"/><rect x="-4" y="-330" width="8" height="40" fill="${C.gold}"/>
+  ${[-300, -170, 170, 300].map(x => `<rect x="${x - 16}" y="-420" width="32" height="420" fill="${wall}"/><path d="M${x - 16},-420 L${x},-490 L${x + 16},-420 Z" fill="#cfc2a6"/>
+    <rect x="${x - 22}" y="-300" width="44" height="12" fill="#d9cdb3"/>`).join('')}</g>`;
+function palm(id, s = 1, cols = ['#2f7d4f', '#3d9460'], trunk = ['#8a5a35', '#7b4f2e'], bunch = '#8a3b1a') {
+  let fr = '';
+  [-160, -130, -100, -70, -40, -10, 20, 50, 80, 110, 140].forEach((a, i) => fr += `<g class="frond" data-a="${a}" data-i="${i}" transform="rotate(${a})">
+    <path d="M0,0 C60,-40 170,-40 300,30 C180,-10 70,0 0,14 Z" fill="${cols[i % 2]}"/>
+    ${[60, 110, 160, 210, 250].map(x => `<path d="M${x},${-14 + x * 0.04} l26,${i % 2 ? 26 : -26}" stroke="${cols[i % 2]}" stroke-width="7" stroke-linecap="round"/>`).join('')}</g>`);
+  let tr = '';
+  for (let k = 0; k < 14; k++) tr += `<path d="M${-30 + k * 0.6},${-k * 40} L${30 - k * 0.6},${-k * 40} L${26 - k * 0.6},${-k * 40 - 44} L${-26 + k * 0.6},${-k * 40 - 44} Z" fill="${trunk[k % 2]}"/>`;
+  return `<g id="${id}" transform="scale(${s})"><g class="trunk">${tr}</g><g class="crown" transform="translate(0,-570)">${fr}
+    <g class="bunch">${[[-30, 30], [0, 44], [30, 30], [-14, 60], [16, 62], [44, 50], [-44, 48]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="14" ry="19" fill="${bunch}"/>`).join('')}</g></g></g>`;
+}
+const basket = (s = 1) => `<g transform="scale(${s})"><path d="M-110,-40 L110,-40 L90,60 L-90,60 Z" fill="#b98a4e"/>
+  ${[-20, 0, 20, 40].map(y => `<path d="M${-108 + y * 0.18},${y - 20} L${108 - y * 0.18},${y - 20}" stroke="#8f6534" stroke-width="5"/>`).join('')}
+  ${[...Array(11)].map((_, i) => `<ellipse cx="${-90 + i * 18}" cy="${-46 - (i % 3) * 8}" rx="15" ry="20" fill="url(#dateFruitG)"/>`).join('')}
+  <path d="M-110,-40 L110,-40" stroke="#d8b06a" stroke-width="8" stroke-linecap="round"/></g>`;
+const phone = (inner) => `<g><rect x="-110" y="-200" width="220" height="400" rx="34" fill="#0a2e22" stroke="${C.gold}" stroke-width="6"/>
+  <rect x="-92" y="-170" width="184" height="340" rx="16" fill="#f3ede3"/>${inner}</g>`;
+const V = {
+  defs: `
+    <linearGradient id="dawnSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a3a5e"/><stop offset=".45" stop-color="#b9806e"/><stop offset=".8" stop-color="#f2c48a"/><stop offset="1" stop-color="#f8dfae"/></linearGradient>
+    <linearGradient id="nightSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1630"/><stop offset=".7" stop-color="#22305a"/><stop offset="1" stop-color="#4b3f66"/></linearGradient>
+    <linearGradient id="daySky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fb6d8"/><stop offset="1" stop-color="#f3e2bd"/></linearGradient>
+    <linearGradient id="sunsetSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a2f55"/><stop offset=".5" stop-color="#c86f4e"/><stop offset="1" stop-color="#f6c27a"/></linearGradient>
+    <linearGradient id="greenBg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0f4a37"/><stop offset="1" stop-color="#0a3427"/></linearGradient>
+    <pattern id="khatam" width="180" height="180" patternUnits="userSpaceOnUse"><path d="${star8(46)}" transform="translate(90,90)" fill="none" stroke="#c9a24a" stroke-width="2" opacity=".35"/></pattern>`,
+  scenes: [
+    { len: 6, // dawn over Medina: two children walk toward the palm grove
+      build: () => `<rect width="1080" height="1920" fill="url(#dawnSky)"/>
+        <circle cx="540" cy="1180" r="520" fill="url(#glowG)" opacity=".75"/>
+        <g transform="translate(540,1220)" opacity=".8">${skyline('#3d7d5c', '#e9d2b4', 0.8)}</g>
+        <g opacity=".95">${[90, 260, 820, 990].map((x, i) => `<g transform="translate(${x},${1260 + (i % 2) * 20})">${palm('bg1' + i, 0.55 + (i % 2) * 0.1, ['#4a3a2c', '#523f2f'], ['#4a3a2c', '#4a3a2c'], '#4a3a2c')}</g>`).join('')}</g>
+        <path d="M-40,1250 Q300,1210 600,1260 T1120,1240 L1120,1960 L-40,1960 Z" fill="#c9965c"/>
+        <rect y="1400" width="1080" height="560" fill="#b88449"/>
+        <g id="kids1"><g transform="translate(470,1560)">${child('#3a2a1e', 1.25)}</g><g transform="translate(610,1570)">${child('#3a2a1e', 1.05)}</g></g>`,
+      anim(lt, L) {
+        cam(1, lerp(1.0, 1.14, smooth(lt / L)), 540, 1250);
+        setT($('kids1'), `translate(${Math.sin(lt * 4) * 2},${-lt * 6 - Math.abs(Math.sin(lt * 4)) * 4})`);
+        for (let i = 0; i < 4; i++) document.querySelectorAll(`#bg1${i} .frond`).forEach(f => setT(f, `rotate(${+f.dataset.a + Math.sin(lt * 1.2 + i) * 2})`));
+      } },
+    { len: 9, // the hadith: two gold stars rise and settle side by side under a glowing arch
+      build: () => {
+        let stars = '';
+        for (let i = 0; i < 70; i++) stars += `<circle class="st" data-p="${(rnd() * 6).toFixed(2)}" cx="${(rnd() * 1080).toFixed(0)}" cy="${(rnd() * 1300).toFixed(0)}" r="${(1 + rnd() * 2).toFixed(1)}" fill="#fff"/>`;
+        return `<rect width="1080" height="1920" fill="url(#nightSky)"/><rect width="1080" height="1920" fill="url(#khatam)" opacity=".35"/>${stars}
+          <g id="arch2" opacity="0"><path d="M250,1560 L250,1020 C250,800 400,700 540,640 C680,700 830,800 830,1020 L830,1560" fill="none" stroke="${C.gold2}" stroke-width="10"/>
+            <path d="M290,1560 L290,1030 C290,840 420,750 540,698 C660,750 790,840 790,1030 L790,1560" fill="#f0d28a" opacity=".08"/></g>
+          <circle id="halo2" cx="540" cy="1120" r="380" fill="url(#glowG)" opacity="0"/>
+          <g id="sA"><path d="${star8(70)}" fill="${C.gold}"/><path d="${star8(48)}" fill="${C.gold2}"/></g>
+          <g id="sB"><path d="${star8(70)}" fill="${C.gold}"/><path d="${star8(48)}" fill="${C.gold2}"/></g>
+          <path d="M-40,1560 L1120,1560 L1120,1960 L-40,1960 Z" fill="#141b33"/>`;
+      },
+      anim(lt, L) {
+        cam(2, lerp(1.06, 1.0, smooth(lt / L)), 540, 1100);
+        const up = ramp(lt, 0.3, 4.2), close = ramp(lt, 3.6, 6.2);
+        const yA = lerp(1700, 1120, up) + Math.sin(lt * 1.6) * 6, yB = lerp(1760, 1120, up) + Math.sin(lt * 1.6 + 1) * 6;
+        setT($('sA'), `translate(${lerp(250, 470, close)},${yA}) rotate(${lt * 8})`);
+        setT($('sB'), `translate(${lerp(830, 610, close)},${yB}) rotate(${-lt * 8})`);
+        op($('arch2'), ramp(lt, 1.0, 3.5)); op($('halo2'), ramp(lt, 4.5, 6.5) * (0.75 + 0.25 * Math.sin(lt * 2.4)));
+        document.querySelectorAll('#s2 .st').forEach(s => op(s, 0.35 + 0.65 * Math.abs(Math.sin(lt * 1.3 + +s.dataset.p))));
+      } },
+    { len: 7, // days and nights pass, a palm grows and gives dates; baskets fill
+      build: () => `<rect width="1080" height="1920" fill="url(#daySky)"/><g id="orb3"><circle r="70" fill="#fff6d6"/><circle r="160" fill="url(#glowG)"/></g>
+        <path d="M-40,1380 Q300,1330 600,1390 T1120,1370 L1120,1960 L-40,1960 Z" fill="#d6a868"/><rect y="1470" width="1080" height="500" fill="#c49056"/>
+        <g transform="translate(540,1470)">${palm('palm3')}</g>
+        <g id="bk3a" transform="translate(330,1530)">${basket(0.9)}</g><g id="bk3b" transform="translate(760,1540)">${basket(0.8)}</g>
+        <rect id="dim3" width="1080" height="1920" fill="#0b1630" opacity="0"/>`,
+      anim(lt, L) {
+        cam(3, lerp(1.08, 1.0, smooth(lt / L)), 540, 1300);
+        const cyc = lt / 2.3, ph = cyc % 1;
+        setT($('orb3'), `translate(${lerp(1000, 80, ph)},${1300 - Math.sin(Math.PI * ph) * 650})`);
+        op($('dim3'), 0.35 * (0.5 - 0.5 * Math.cos(2 * Math.PI * cyc)));
+        const g = ramp(lt, 0.2, 5.4), P = $('palm3');
+        setT(P.querySelector('.trunk'), `scale(${lerp(0.4, 1, g)},${g})`);
+        setT(P.querySelector('.crown'), `translate(0,${-570 * g}) scale(${lerp(0.15, 1, g)})`);
+        P.querySelectorAll('.frond').forEach(f => setT(f, `rotate(${lerp(-90, +f.dataset.a, ramp(lt, 1 + f.dataset.i * 0.2, 3.6 + f.dataset.i * 0.2))}) scale(${lerp(0.3, 1, g)})`));
+        op(P.querySelector('.bunch'), ramp(lt, 4.4, 5.2));
+        const b = ramp(lt, 5.2, 6.4);
+        setT($('bk3a'), `translate(330,${lerp(1640, 1530, b)})`); op($('bk3a'), b);
+        setT($('bk3b'), `translate(760,${lerp(1650, 1540, ramp(lt, 5.5, 6.7))})`); op($('bk3b'), ramp(lt, 5.5, 6.7));
+      } },
+    { len: 6, // years: seasons turn and the child under the palm grows up
+      build: () => `<rect width="1080" height="1920" fill="url(#daySky)"/><rect id="warm4" width="1080" height="1920" fill="url(#sunsetSky)" opacity="0"/>
+        <circle cx="540" cy="1150" r="560" fill="url(#glowG)" opacity=".5"/>
+        <path d="M-40,1420 Q300,1380 600,1430 T1120,1410 L1120,1960 L-40,1960 Z" fill="#d1a265"/><rect y="1500" width="1080" height="460" fill="#bf8c52"/>
+        <g transform="translate(360,1500)">${palm('palm4', 1.05)}</g>
+        <g transform="translate(860,1480)">${palm('palm4b', 0.7)}</g>
+        <g id="kid4" transform="translate(640,1600)">${child('#3a2a1e', 1)}</g>
+        <g id="yr4">${[0, 1, 2].map(i => `<circle class="yr" data-i="${i}" cx="360" cy="1500" r="10" fill="none" stroke="#ffe39a" stroke-width="4"/>`).join('')}</g>`,
+      anim(lt, L) {
+        cam(4, lerp(1.0, 1.08, smooth(lt / L)), 540, 1400);
+        op($('warm4'), 0.5 - 0.5 * Math.cos(lt * 2.2));
+        const grow = smooth(lt / L);
+        setT($('kid4'), `translate(640,1600) scale(${lerp(0.9, 1.6, grow)})`);
+        ['palm4', 'palm4b'].forEach((id, j) => $(id).querySelectorAll('.frond').forEach(f => setT(f, `rotate(${+f.dataset.a + Math.sin(lt * 1.4 + j) * 3})`)));
+        document.querySelectorAll('#s4 .yr').forEach(r => { const p = ((lt - r.dataset.i * 1.8) % 5.4) / 2.2, k = clamp(p);
+          r.setAttribute('r', (10 + k * 300).toFixed(0)); op(r, p > 0 && p < 1 ? 0.6 * (1 - k) : 0); });
+      } },
+    { len: 7, // how it works: message, planting, video report
+      build: () => `<rect width="1080" height="1920" fill="url(#greenBg)"/><rect width="1080" height="1920" fill="url(#khatam)" opacity=".5"/>
+        <path id="path5" d="M200,1230 C330,1100 420,1100 540,1230 C660,1360 750,1360 880,1230" fill="none" stroke="${C.gold}" stroke-width="5" stroke-dasharray="4 16" stroke-linecap="round"/>
+        <g id="st5a" transform="translate(200,1230) scale(.78)">${phone(`<path d="M-70,-120 L70,-120 Q84,-120 84,-106 L84,-40 Q84,-26 70,-26 L-30,-26 L-56,0 L-52,-26 L-70,-26 Q-84,-26 -84,-40 L-84,-106 Q-84,-120 -70,-120 Z" fill="${C.green2}"/>
+          <text x="0" y="-62" text-anchor="middle" font-family="Lora" font-weight="600" font-size="32" fill="#fbf6ec">Пальма</text>
+          ${[30, 70, 110].map(y => `<rect x="-70" y="${y}" width="${y === 110 ? 90 : 140}" height="16" rx="8" fill="#d9cfbd"/>`).join('')}`)}</g>
+        <g id="st5b" transform="translate(540,1230)"><circle r="150" fill="#f3ede3"/><circle r="150" fill="none" stroke="${C.gold}" stroke-width="6"/>
+          <path d="M-110,70 Q0,40 110,70 L110,110 Q0,140 -110,110 Z" fill="#9a6a3c"/>
+          <g id="sap5" transform="translate(0,62)"><path d="M0,0 L0,-120" stroke="#6b8f3e" stroke-width="10" stroke-linecap="round"/>
+            ${[-60, -20, 20, 60].map((a, i) => `<path transform="translate(0,-120) rotate(${a - 90})" d="M0,0 C20,-14 60,-14 90,6 C60,-2 20,2 0,8 Z" fill="${i % 2 ? '#3d9460' : '#2f7d4f'}"/>`).join('')}</g>
+          <g transform="translate(92,-92)"><path d="${star8(30)}" fill="${C.gold}"/></g></g>
+        <g id="st5c" transform="translate(880,1230) scale(.78)">${phone(`<rect x="-80" y="-150" width="160" height="230" rx="10" fill="#0f4a37"/>
+          <circle cx="0" cy="-36" r="44" fill="#f3ede3" opacity=".9"/><path d="M-14,-60 L24,-36 L-14,-12 Z" fill="${C.green}"/>
+          <rect x="-70" y="100" width="140" height="16" rx="8" fill="#d9cfbd"/><rect x="-70" y="128" width="96" height="16" rx="8" fill="${C.gold}"/>`)}</g>`,
+      anim(lt, L) {
+        cam(5, lerp(1.0, 1.04, smooth(lt / L)), 540, 1230);
+        [['st5a', 200, 0.3], ['st5b', 540, 2.0], ['st5c', 880, 3.7]].forEach(([id, x, t0], i) => {
+          const a = ramp(lt, t0, t0 + 0.9), s = (i === 1 ? 1 : 0.78) * lerp(0.7, 1, a);
+          setT($(id), `translate(${x},${1230 + (1 - a) * 60}) scale(${s})`); op($(id), a); });
+        const p = $('path5'); p.style.strokeDashoffset = (-lt * 30).toFixed(0); op(p, ramp(lt, 1.0, 2.0));
+        const sg = ramp(lt, 2.4, 3.8); setT($('sap5'), `translate(0,62) scale(${lerp(0.2, 1, sg)})`);
+      } },
+    { len: 6, // Medina at sunset, palms in the foreground
+      build: () => `<rect width="1080" height="1920" fill="url(#sunsetSky)"/>
+        <circle id="sun6" cx="800" cy="900" r="110" fill="#ffe2a6"/><circle cx="760" cy="960" r="520" fill="url(#glowG)" opacity=".8"/>
+        <g transform="translate(540,1330)">${skyline('#2f8a5b', '#efe2cc', 1.05)}</g>
+        <rect y="1320" width="1080" height="640" fill="#e8d6b6"/>
+        <g transform="translate(170,1700)">${umbrella(360, 520, 'u6a')}</g><g transform="translate(910,1700)">${umbrella(360, 520, 'u6b')}</g>
+        <g transform="translate(40,1900)">${palm('p6a', 1.0, ['#22331f', '#283b24'], ['#2a2219', '#2a2219'], '#2a2219')}</g>
+        <g transform="translate(1050,1920)">${palm('p6b', 0.9, ['#22331f', '#283b24'], ['#2a2219', '#2a2219'], '#2a2219')}</g>`,
+      anim(lt, L) {
+        cam(6, lerp(1.1, 1.0, smooth(lt / L)), 540, 1300);
+        setT($('sun6'), `translate(0,${lt * 14})`);
+        ['u6a', 'u6b'].forEach(u => document.querySelector(`#${u} .canopy`).setAttribute('transform', `scale(${lerp(0.6, 1, ramp(lt, 0, 2.4))},1)`));
+        ['p6a', 'p6b'].forEach((id, j) => $(id).querySelectorAll('.frond').forEach(f => setT(f, `rotate(${+f.dataset.a + Math.sin(lt * 1.1 + j) * 2.5})`)));
+      } },
+  ],
+  cues: [
+    { ru: 'В Медине есть сироты,<br>которым помогают пальмы' },
+    { ar: 'أَنَا وَكَافِلُ الْيَتِيمِ فِي الْجَنَّةِ هَكَذَا', ru: `Пророк ${SAL} сказал: «Я и тот, кто опекает сироту, будем в Раю вот так», — и показал двумя пальцами`, src: 'аль-Бухари, 5304' },
+    { ru: 'Пальма живёт десятки лет,<br>и её урожай идёт на помощь сиротам' },
+    { ru: 'Вы не просто сажаете дерево —<br>вы годами участвуете в жизни сирот' },
+    { ru: 'Напишите нам — мы посадим пальму с вашим намерением и пришлём видеоотчёт с именем' },
+    { ru: 'Пусть ваша садака растёт.<br>Напишите «Пальма» в директ' },
+  ],
+  outroLen: 3,
+  tag: { ar: '', ru: '' },
+};
+startVideo(V);
+</script></body></html>

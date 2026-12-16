@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>صدقة — «Тень садаки»</title>
+<link rel="stylesheet" href="../common/base.css"></head>
+<body><div id="stage"><svg id="svg" viewBox="0 0 1080 1920" width="1080" height="1920" xmlns="http://www.w3.org/2000/svg"></svg>
+<div id="scrim"></div><div id="cues"></div><div id="wm"><img src="../common/logo-badge.png" alt=""></div>
+<div id="outro"><img src="../common/logo.jpg" alt=""><div class="tag"><div class="a"></div><div class="r"></div></div></div></div>
+<script src="timing.js"></script>
+<script src="../common/engine.js"></script>
+<script>
+// «Тень»: the Day the sun comes near; each sadaqa opens a shade above its giver.
+const dune = (y, amp, ph, fill, w = 1080) => {
+  let d = `M-40,${y}`;
+  for (let x = -40; x < w + 40; x += 180) d += ` Q${x + 90},${y - amp * Math.sin(ph + x / 140)} ${x + 180},${y + amp * 0.3 * Math.cos(ph + x / 90)}`;
+  return `<path d="${d} L${w + 40},1960 L-40,1960 Z" fill="${fill}"/>`;
+};
+const haze = (id, y0, n, col = '#fff') => {
+  let s = `<g id="${id}" opacity=".35">`;
+  for (let i = 0; i < n; i++) { const y = y0 + i * 34; let d = `M-60,${y}`; for (let x = -60; x < 1140; x += 60) d += ` q30,${i % 2 ? 6 : -6} 60,0`; s += `<path d="${d}" stroke="${col}" stroke-width="2" fill="none" opacity="${0.5 - i * 0.05}"/>`; }
+  return s + '</g>';
+};
+function cracks(y0, y1, n) {
+  let s = '';
+  for (let i = 0; i < n; i++) {
+    let x = rnd() * 1080, y = y0 + rnd() * (y1 - y0), d = `M${x.toFixed(0)},${y.toFixed(0)}`;
+    for (let k = 0; k < 5; k++) { x += (rnd() - 0.5) * 160; y += (rnd() - 0.3) * 50; d += ` L${x.toFixed(0)},${y.toFixed(0)}`; }
+    s += `<path d="${d}" stroke="#9c6b3c" stroke-width="${2 + rnd() * 3}" fill="none" stroke-linecap="round" opacity=".55"/>`;
+  }
+  return s;
+}
+// gifts
+const cup = `<g><path d="M-38,-70 L38,-70 L30,0 L-30,0 Z" fill="#f7f3ea" stroke="#c9b48c" stroke-width="3"/><path d="M-34,-52 L34,-52 L30,-6 L-30,-6 Z" fill="#7cc6d8"/><ellipse cx="0" cy="-52" rx="34" ry="6" fill="#a9dfe9"/></g>`;
+const date = `<g><ellipse cx="0" cy="-36" rx="30" ry="40" fill="#6a2f17"/><ellipse cx="-9" cy="-50" rx="9" ry="16" fill="#a2552d" opacity=".75"/><path d="M-4,-76 q4,-10 10,-12" stroke="#c9a46a" stroke-width="4" fill="none"/></g>`;
+const pouch = `<g><path d="M-44,0 C-56,-40 -40,-78 -16,-86 L16,-86 C40,-78 56,-40 44,0 Z" fill="${C.green2}"/><path d="M-20,-86 L20,-86 L26,-100 L-26,-100 Z" fill="${C.green}"/><path d="M-22,-84 Q0,-74 22,-84" stroke="${C.gold}" stroke-width="5" fill="none"/><path d="${star8(16)}" transform="translate(0,-40)" fill="${C.gold}"/></g>`;
+
+const V = {
+  defs: `
+    <linearGradient id="hotSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbf0d2"/><stop offset=".5" stop-color="#f6cf86"/><stop offset="1" stop-color="#e79a4e"/></linearGradient>
+    <linearGradient id="whiteSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffaf0"/><stop offset="1" stop-color="#f5d9a0"/></linearGradient>
+    <radialGradient id="sunG"><stop offset="0" stop-color="#ffffff"/><stop offset=".25" stop-color="#fff8dc"/><stop offset=".5" stop-color="#ffe6a3" stop-opacity=".7"/><stop offset="1" stop-color="#ffcf70" stop-opacity="0"/></radialGradient>
+    <radialGradient id="shadeG"><stop offset="0" stop-color="#1e4a3c" stop-opacity=".55"/><stop offset="1" stop-color="#1e4a3c" stop-opacity="0"/></radialGradient>
+    <linearGradient id="earthG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e5bd7f"/><stop offset="1" stop-color="#c99456"/></linearGradient>
+    <linearGradient id="medSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fc3df"/><stop offset=".6" stop-color="#d9e8ea"/><stop offset="1" stop-color="#f7e8c8"/></linearGradient>
+    <linearGradient id="beamG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6d8" stop-opacity=".7"/><stop offset="1" stop-color="#fff6d8" stop-opacity="0"/></linearGradient>
+    <pattern id="tiles" width="120" height="120" patternUnits="userSpaceOnUse"><rect width="120" height="120" fill="#e9dcc2"/><path d="${star8(46)}" transform="translate(60,60)" fill="none" stroke="#d6c39c" stroke-width="3"/></pattern>`,
+  scenes: [
+    { len: 6, // the sun comes near
+      build: () => `<rect width="1080" height="1920" fill="url(#hotSky)"/>
+        <g id="sun1"><circle r="520" fill="url(#sunG)"/><circle r="170" fill="#fffdf4"/></g>
+        ${haze('hz1', 1180, 8)}
+        ${dune(1300, 60, 0.4, '#eab36a')}${dune(1420, 80, 2.1, '#dc9e57')}${dune(1580, 70, 4.0, '#cd8a45')}${dune(1760, 50, 1.2, '#b8763a')}
+        <rect id="heat1" width="1080" height="1920" fill="#fff3d0" opacity="0"/>`,
+      anim(lt, L) {
+        cam(1, lerp(1.0, 1.08, smooth(lt / L)), 540, 1300);
+        const k = smooth(lt / L);
+        setT($('sun1'), `translate(540,${lerp(560, 860, k)}) scale(${lerp(0.75, 1.45, k)})`);
+        setT($('hz1'), `translate(${Math.sin(lt * 3) * 14},${Math.sin(lt * 2) * 4})`);
+        op($('heat1'), 0.25 * k);
+      } },
+    { len: 6, // no tree, no roof, no shade
+      build: () => {
+        let figs = '';
+        const P = [[150, 1330, .38], [330, 1300, .32], [770, 1320, .36], [930, 1290, .3], [600, 1290, .28], [470, 1420, .5], [820, 1460, .55], [200, 1500, .6]];
+        P.forEach(([x, y, s], i) => figs += `<g transform="translate(${x},${y})"><g class="sway" data-i="${i}">${figure('#6b4a33', s)}</g></g>`);
+        return `<rect width="1080" height="1920" fill="url(#whiteSky)"/><circle cx="540" cy="520" r="420" fill="url(#sunG)"/>
+          <rect y="1250" width="1080" height="700" fill="url(#earthG)"/>${cracks(1290, 1900, 34)}
+          <g id="figs2">${figs}</g>${haze('hz2', 1150, 6)}`;
+      },
+      anim(lt, L) {
+        cam(2, lerp(1.06, 1.0, smooth(lt / L)), 540, 1350, lerp(-20, 20, smooth(lt / L)));
+        document.querySelectorAll('#s2 .sway').forEach(g => { const i = +g.dataset.i; setT(g, `rotate(${Math.sin(lt * 1.3 + i) * 1.2})`); });
+        setT($('hz2'), `translate(${Math.sin(lt * 3.3) * 16},0)`);
+      } },
+    { len: 9, // "every person in the shade of his sadaqa"
+      build: () => `<rect width="1080" height="1920" fill="url(#whiteSky)"/><circle cx="540" cy="420" r="460" fill="url(#sunG)"/>
+        <rect y="1250" width="1080" height="700" fill="url(#earthG)"/>${cracks(1300, 1900, 26)}
+        <g opacity=".45">${[[160, 1330, .3], [900, 1320, .3], [300, 1290, .25], [760, 1295, .24]].map(([x, y, s]) => `<g transform="translate(${x},${y})">${figure('#7b5a40', s)}</g>`).join('')}</g>
+        <ellipse id="shade3" cx="540" cy="1640" rx="330" ry="70" fill="url(#shadeG)" opacity="0"/>
+        <path id="beam3" d="M380,880 L700,880 L860,1660 L220,1660 Z" fill="url(#beamG)" opacity="0"/>
+        <g id="umb3" transform="translate(470,1650)">${umbrella(640, 470, 'u3')}</g>
+        <g transform="translate(600,1660)">${figure('#5a3c27', 0.95)}</g>`,
+      anim(lt, L) {
+        cam(3, lerp(1.0, 1.05, smooth(lt / L)), 540, 1300);
+        const o = ramp(lt, 2.2, 4.4);
+        const c = document.querySelector('#u3 .canopy');
+        c.setAttribute('transform', `scale(${lerp(0.06, 1, o)},${lerp(0.4, 1, o)})`);
+        op($('umb3'), ramp(lt, 1.6, 2.4));
+        op($('shade3'), o); op($('beam3'), 0.6 * ramp(lt, 3.6, 5.5) * (0.85 + 0.15 * Math.sin(lt * 2)));
+      } },
+    { len: 8, // water, a date, quiet help — each becomes a shade
+      build: () => {
+        const items = [cup, date, pouch]; let s = '';
+        [210, 540, 870].forEach((x, i) => s += `<g transform="translate(${x},1560)"><ellipse id="sh4${i}" cx="0" cy="10" rx="150" ry="34" fill="url(#shadeG)" opacity="0"/>
+          <g id="um4${i}" opacity="0">${umbrella(270, 300, 'u4' + i)}</g><g id="it4${i}" opacity="0">${items[i]}</g></g>`);
+        return `<rect width="1080" height="1920" fill="url(#hotSky)"/>${dune(1350, 50, 1, '#e6b06a')}${dune(1520, 60, 3, '#d49b58')}<rect y="1600" width="1080" height="400" fill="#c88e4f"/>${s}`;
+      },
+      anim(lt, L) {
+        cam(4, lerp(1.04, 1.0, smooth(lt / L)), 540, 1400);
+        for (let i = 0; i < 3; i++) {
+          const a = ramp(lt, 0.3 + i * 2.3, 0.9 + i * 2.3), u = ramp(lt, 0.9 + i * 2.3, 2.0 + i * 2.3);
+          const it = $('it4' + i); op(it, a); setT(it, `translate(0,${(1 - a) * 40 - Math.sin(lt * 2 + i) * 4}) scale(${lerp(0.6, 1.25, a)})`);
+          op($('um4' + i), ramp(lt, 0.8 + i * 2.3, 1.2 + i * 2.3));
+          document.querySelector(`#u4${i} .canopy`).setAttribute('transform', `scale(${lerp(0.06, 1, u)},${lerp(0.4, 1, u)})`);
+          op($('sh4' + i), u);
+        }
+      } },
+    { len: 6, // shades join into one pattern (seen from above)
+      build: () => {
+        let s = '';
+        for (let r = -1; r < 18; r++) for (let c = -1; c < 11; c++) {
+          const x = c * 120 + (r % 2 ? 60 : 0), y = r * 112;
+          s += `<g class="tile" data-d="${Math.hypot(x - 540, y - 1150).toFixed(0)}" transform="translate(${x},${y})"><g class="ti"><path d="${star8(70, 54)}" fill="#fbf7ee" stroke="${C.gold}" stroke-width="4"/><circle r="9" fill="${C.gold}"/></g></g>`;
+        }
+        return `<rect width="1080" height="1920" fill="#d8b27a"/><g id="tiles5">${s}</g>`;
+      },
+      anim(lt, L) {
+        cam(5, lerp(1.25, 1.0, smooth(lt / L)), 540, 1150);
+        document.querySelectorAll('#s5 .tile').forEach(g => {
+          const d = +g.dataset.d, k = ramp(lt, 0.2 + d / 420, 0.9 + d / 420);
+          const ti = g.firstChild; ti.setAttribute('transform', `scale(${k}) rotate(${(1 - k) * 45})`); ti.setAttribute('opacity', k.toFixed(2));
+        });
+      } },
+    { len: 8, // Medina: water and shade for the pilgrims
+      build: () => {
+        let arches = '';
+        for (let i = 0; i < 9; i++) arches += `<path d="M${40 + i * 115},1240 L${40 + i * 115},1150 Q${97 + i * 115},1080 ${155 + i * 115},1150 L${155 + i * 115},1240 Z" fill="#e8dcc6"/>`;
+        let umbs = '';
+        [[120, 1560, 300], [400, 1530, 340], [690, 1545, 320], [960, 1565, 300]].forEach(([x, y, w], i) => umbs += `<g transform="translate(${x},${y})">${umbrella(w, 300, 'u6' + i)}</g>`);
+        let pil = '';
+        [[230, 1720, .5], [330, 1700, .46], [600, 1730, .52], [820, 1710, .47], [900, 1745, .55]].forEach(([x, y, s], i) => pil += `<g class="pil" data-x="${x}" data-y="${y}" data-i="${i}" transform="translate(${x},${y})">${`<g stroke="#b5ab98" stroke-width="5">${figure('#fbfaf6', s)}</g>`}</g>`);
+        const cooler = x => `<g transform="translate(${x},1640)"><rect x="-34" y="-120" width="68" height="120" rx="12" fill="#e7e3d8" stroke="#b9ab8a" stroke-width="3"/><rect x="-34" y="-120" width="68" height="34" rx="12" fill="${C.green2}"/><rect x="-6" y="-46" width="12" height="16" fill="#9aa0a3"/></g>`;
+        return `<rect width="1080" height="1920" fill="url(#medSky)"/>
+          <g transform="translate(540,1000)"><rect x="-26" y="-330" width="52" height="420" fill="#efe7d6"/><path d="M-26,-330 L0,-420 L26,-330 Z" fill="#cfc2a6"/><rect x="-36" y="-190" width="72" height="16" fill="#d8ccb1"/></g>
+          <g transform="translate(140,1030)"><rect x="-22" y="-280" width="44" height="340" fill="#efe7d6"/><path d="M-22,-280 L0,-360 L22,-280 Z" fill="#cfc2a6"/></g>
+          <g transform="translate(940,1030)"><rect x="-22" y="-280" width="44" height="340" fill="#efe7d6"/><path d="M-22,-280 L0,-360 L22,-280 Z" fill="#cfc2a6"/></g>
+          <path d="M700,1080 C700,960 860,960 860,1080 Z" fill="#2f8a5b"/><path d="M700,1080 C700,990 780,960 780,960 C760,990 750,1040 752,1080 Z" fill="#3ba06b"/><rect x="776" y="932" width="8" height="30" fill="${C.gold}"/>
+          <rect y="1080" width="1080" height="200" fill="#f1e8d6"/>${arches}
+          <rect y="1240" width="1080" height="700" fill="url(#tiles)"/>
+          ${umbs}${cooler(500)}${cooler(580)}${pil}`;
+      },
+      anim(lt, L) {
+        cam(6, lerp(1.08, 1.0, smooth(lt / L)), 540, 1300);
+        for (let i = 0; i < 4; i++) {
+          const k = ramp(lt, 0.4 + i * 0.35, 1.8 + i * 0.35);
+          document.querySelector(`#u6${i} .canopy`).setAttribute('transform', `scale(${lerp(0.12, 1, k)},${lerp(0.5, 1, k)})`);
+        }
+        document.querySelectorAll('#s6 .pil').forEach(g => { const i = +g.dataset.i, x = +g.dataset.x + (i % 2 ? -1 : 1) * lt * 9;
+          g.setAttribute('transform', `translate(${x},${g.dataset.y})`); });
+      } },
+  ],
+  cues: [
+    { ar: 'تُدْنَى الشَّمْسُ يَوْمَ الْقِيَامَةِ مِنَ الْخَلْقِ حَتَّى تَكُونَ مِنْهُمْ كَمِقْدَارِ مِيلٍ', ru: 'В Судный день солнце приблизится к людям на расстояние мили', src: 'Хадис, Муслим' },
+    { ru: 'Ни дерева, ни крыши, ни тени.<br>Только зной… и ожидание' },
+    { ar: 'كُلُّ امْرِئٍ فِي ظِلِّ صَدَقَتِهِ حَتَّى يُفْصَلَ بَيْنَ النَّاسِ', ru: '«Каждый человек будет в тени своей садаки, пока не рассудят между людьми»', src: 'Хадис, Ахмад' },
+    { ru: 'Глоток воды для жаждущего.<br>Финик для голодного.<br>Тайная помощь тому, кто стесняется просить' },
+    { ru: 'Каждая садака — это тень,<br>которую ты строишь заранее' },
+    { ru: 'Сегодня твоя садака может стать водой и тенью для паломников у Мечети Пророка ﷺ' },
+  ],
+  outroLen: 4,
+  tag: { ar: 'ظِلُّ صَدَقَتِكَ', ru: 'Построй свою тень сегодня' },
+};
+startVideo(V);
+</script></body></html>
