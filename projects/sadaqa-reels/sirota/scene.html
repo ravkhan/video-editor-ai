@@ -2,12 +2,17 @@
 <html lang="ru"><head><meta charset="utf-8"><title>صدقة — «Рядом с Пророком ﷺ»</title>
 <link rel="stylesheet" href="../common/base.css">
 <style>
+  @font-face { font-family: LoraL; src: url(../common/fonts/lora-latin-600-normal.woff2) format('woff2'); font-weight: 600; }
   .cue .ru .sal { font-family: Amiri; font-weight: 700; color: #f0d68f; font-size: 40px; }
-  #outro .tag { display: none; }  /* end card: the logo alone */
+  #outro .tag { display: none; }
+  #wa { position: absolute; left: 0; right: 0; top: 1470px; text-align: center; opacity: 0; }
+  #wa span { display: inline-block; padding: 18px 44px; border-radius: 60px; background: rgba(11,61,46,.92); border: 3px solid #c9a24a;
+             font-family: LoraL, Lora; font-weight: 600; font-size: 44px; color: #fbf6ec; box-shadow: 0 6px 24px rgba(0,0,0,.35); }
+  #wa b { color: #f0d28a; font-weight: 600; }  /* end card: the logo alone */
 </style></head>
 <body><div id="stage"><svg id="svg" viewBox="0 0 1080 1920" width="1080" height="1920" xmlns="http://www.w3.org/2000/svg"></svg>
 <div id="scrim"></div><div id="cues"></div><div id="wm"><img src="../common/logo-badge.png" alt=""></div>
-<div id="outro"><img src="../common/logo.jpg" alt=""><div class="tag"><div class="a"></div><div class="r"></div></div></div></div>
+<div id="wa"><span><b>WhatsApp</b> +7 929 999-60-05</span></div><div id="outro"><img src="../common/logo.jpg" alt=""><div class="tag"><div class="a"></div><div class="r"></div></div></div></div>
 <script src="timing.js"></script>
 <script src="../common/engine.js"></script>
 <script>
@@ -168,4 +173,9 @@ const V = {
   tag: { ar: '', ru: '' },
 };
 startVideo(V);
+// WhatsApp plate over the last scene (from its subtitle until the end card)
+{ const base = window.render; window.render = tr => { base(tr);
+  const [cs] = window.CUE_REAL ? window.CUE_REAL[5] : [36, 0], end = window.TOTAL - 3;
+  const a = ramp(tr, cs + 0.6, cs + 1.2) * (1 - ramp(tr, end - 0.2, end + 0.4));
+  const el = $('wa'); el.style.opacity = a.toFixed(3); el.style.transform = `translateY(${(1 - ramp(tr, cs + 0.6, cs + 1.2)) * 18}px)`; }; }
 </script></body></html>
