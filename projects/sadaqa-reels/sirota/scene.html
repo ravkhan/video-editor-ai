@@ -5,14 +5,14 @@
   @font-face { font-family: LoraL; src: url(../common/fonts/lora-latin-600-normal.woff2) format('woff2'); font-weight: 600; }
   .cue .ru .sal { font-family: Amiri; font-weight: 700; color: #f0d68f; font-size: 40px; }
   #outro .tag { display: none; }
-  #wa { position: absolute; left: 0; right: 0; top: 1470px; text-align: center; opacity: 0; }
+  #wa { position: absolute; left: 0; right: 0; top: 1370px; text-align: center; opacity: 0; }
   #wa span { display: inline-block; padding: 18px 44px; border-radius: 60px; background: rgba(11,61,46,.92); border: 3px solid #c9a24a;
              font-family: LoraL, Lora; font-weight: 600; font-size: 44px; color: #fbf6ec; box-shadow: 0 6px 24px rgba(0,0,0,.35); }
   #wa b { color: #f0d28a; font-weight: 600; }  /* end card: the logo alone */
 </style></head>
 <body><div id="stage"><svg id="svg" viewBox="0 0 1080 1920" width="1080" height="1920" xmlns="http://www.w3.org/2000/svg"></svg>
 <div id="scrim"></div><div id="cues"></div><div id="wm"><img src="../common/logo-badge.png" alt=""></div>
-<div id="wa"><span><b>WhatsApp</b> +7 929 999-60-05</span></div><div id="outro"><img src="../common/logo.jpg" alt=""><div class="tag"><div class="a"></div><div class="r"></div></div></div></div>
+<div id="outro"><img src="../common/logo.jpg" alt=""><div class="tag"><div class="a"></div><div class="r"></div></div></div><div id="wa"><span><b>WhatsApp</b> +7 929 999-60-05</span></div></div>
 <script src="timing.js"></script>
 <script src="../common/engine.js"></script>
 <script>
@@ -53,19 +53,6 @@ const V = {
     <linearGradient id="greenBg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0f4a37"/><stop offset="1" stop-color="#0a3427"/></linearGradient>
     <pattern id="khatam" width="180" height="180" patternUnits="userSpaceOnUse"><path d="${star8(46)}" transform="translate(90,90)" fill="none" stroke="#c9a24a" stroke-width="2" opacity=".35"/></pattern>`,
   scenes: [
-    { len: 6, // dawn over Medina: two children walk toward the palm grove
-      build: () => `<rect width="1080" height="1920" fill="url(#dawnSky)"/>
-        <circle cx="540" cy="1180" r="520" fill="url(#glowG)" opacity=".75"/>
-        <g transform="translate(540,1220)" opacity=".8">${skyline('#3d7d5c', '#e9d2b4', 0.8)}</g>
-        <g opacity=".95">${[90, 260, 820, 990].map((x, i) => `<g transform="translate(${x},${1260 + (i % 2) * 20})">${palm('bg1' + i, 0.55 + (i % 2) * 0.1, ['#4a3a2c', '#523f2f'], ['#4a3a2c', '#4a3a2c'], '#4a3a2c')}</g>`).join('')}</g>
-        <path d="M-40,1250 Q300,1210 600,1260 T1120,1240 L1120,1960 L-40,1960 Z" fill="#c9965c"/>
-        <rect y="1400" width="1080" height="560" fill="#b88449"/>
-        <g id="kids1"><g transform="translate(470,1560)">${child('#3a2a1e', 1.25)}</g><g transform="translate(610,1570)">${child('#3a2a1e', 1.05)}</g></g>`,
-      anim(lt, L) {
-        cam(1, lerp(1.0, 1.14, smooth(lt / L)), 540, 1250);
-        setT($('kids1'), `translate(${Math.sin(lt * 4) * 2},${-lt * 6 - Math.abs(Math.sin(lt * 4)) * 4})`);
-        for (let i = 0; i < 4; i++) document.querySelectorAll(`#bg1${i} .frond`).forEach(f => setT(f, `rotate(${+f.dataset.a + Math.sin(lt * 1.2 + i) * 2})`));
-      } },
     { len: 9, // the hadith: two gold stars rise and settle side by side under a glowing arch
       build: () => {
         let stars = '';
@@ -79,13 +66,13 @@ const V = {
           <path d="M-40,1560 L1120,1560 L1120,1960 L-40,1960 Z" fill="#141b33"/>`;
       },
       anim(lt, L) {
-        cam(2, lerp(1.06, 1.0, smooth(lt / L)), 540, 1100);
+        cam(1, lerp(1.06, 1.0, smooth(lt / L)), 540, 1100);
         const up = ramp(lt, 0.3, 4.2), close = ramp(lt, 3.6, 6.2);
         const yA = lerp(1700, 1120, up) + Math.sin(lt * 1.6) * 6, yB = lerp(1760, 1120, up) + Math.sin(lt * 1.6 + 1) * 6;
         setT($('sA'), `translate(${lerp(250, 470, close)},${yA}) rotate(${lt * 8})`);
         setT($('sB'), `translate(${lerp(830, 610, close)},${yB}) rotate(${-lt * 8})`);
         op($('arch2'), ramp(lt, 1.0, 3.5)); op($('halo2'), ramp(lt, 4.5, 6.5) * (0.75 + 0.25 * Math.sin(lt * 2.4)));
-        document.querySelectorAll('#s2 .st').forEach(s => op(s, 0.35 + 0.65 * Math.abs(Math.sin(lt * 1.3 + +s.dataset.p))));
+        document.querySelectorAll('#s1 .st').forEach(s => op(s, 0.35 + 0.65 * Math.abs(Math.sin(lt * 1.3 + +s.dataset.p))));
       } },
     { len: 7, // days and nights pass, a palm grows and gives dates; baskets fill
       build: () => `<rect width="1080" height="1920" fill="url(#daySky)"/><g id="orb3"><circle r="70" fill="#fff6d6"/><circle r="160" fill="url(#glowG)"/></g>
@@ -94,7 +81,7 @@ const V = {
         <g id="bk3a" transform="translate(330,1530)">${basket(0.9)}</g><g id="bk3b" transform="translate(760,1540)">${basket(0.8)}</g>
         <rect id="dim3" width="1080" height="1920" fill="#0b1630" opacity="0"/>`,
       anim(lt, L) {
-        cam(3, lerp(1.08, 1.0, smooth(lt / L)), 540, 1300);
+        cam(2, lerp(1.08, 1.0, smooth(lt / L)), 540, 1300);
         const cyc = lt / 2.3, ph = cyc % 1;
         setT($('orb3'), `translate(${lerp(1000, 80, ph)},${1300 - Math.sin(Math.PI * ph) * 650})`);
         op($('dim3'), 0.35 * (0.5 - 0.5 * Math.cos(2 * Math.PI * cyc)));
@@ -116,12 +103,12 @@ const V = {
         <g id="kid4" transform="translate(640,1600)">${child('#3a2a1e', 1)}</g>
         <g id="yr4">${[0, 1, 2].map(i => `<circle class="yr" data-i="${i}" cx="360" cy="1500" r="10" fill="none" stroke="#ffe39a" stroke-width="4"/>`).join('')}</g>`,
       anim(lt, L) {
-        cam(4, lerp(1.0, 1.08, smooth(lt / L)), 540, 1400);
+        cam(3, lerp(1.0, 1.08, smooth(lt / L)), 540, 1400);
         op($('warm4'), 0.5 - 0.5 * Math.cos(lt * 2.2));
         const grow = smooth(lt / L);
         setT($('kid4'), `translate(640,1600) scale(${lerp(0.9, 1.6, grow)})`);
         ['palm4', 'palm4b'].forEach((id, j) => $(id).querySelectorAll('.frond').forEach(f => setT(f, `rotate(${+f.dataset.a + Math.sin(lt * 1.4 + j) * 3})`)));
-        document.querySelectorAll('#s4 .yr').forEach(r => { const p = ((lt - r.dataset.i * 1.8) % 5.4) / 2.2, k = clamp(p);
+        document.querySelectorAll('#s3 .yr').forEach(r => { const p = ((lt - r.dataset.i * 1.8) % 5.4) / 2.2, k = clamp(p);
           r.setAttribute('r', (10 + k * 300).toFixed(0)); op(r, p > 0 && p < 1 ? 0.6 * (1 - k) : 0); });
       } },
     { len: 7, // how it works: message, planting, certificate
@@ -143,7 +130,7 @@ const V = {
           <g transform="translate(62,110)"><path d="M-14,20 L-24,62 L-6,52 L4,66 L10,24 Z M14,20 L24,62 L6,52 L-4,66 L-10,24 Z" fill="#8c2f2a"/>
             <path d="${star8(40)}" fill="${C.gold}"/><path d="${star8(26)}" fill="${C.gold2}"/></g></g>`,
       anim(lt, L) {
-        cam(5, lerp(1.0, 1.04, smooth(lt / L)), 540, 1230);
+        cam(4, lerp(1.0, 1.04, smooth(lt / L)), 540, 1230);
         [['st5a', 200, 0.3], ['st5b', 540, 2.0], ['st5c', 880, 3.7]].forEach(([id, x, t0], i) => {
           const a = ramp(lt, t0, t0 + 0.9), s = (i === 1 ? 1 : 0.78) * lerp(0.7, 1, a);
           setT($(id), `translate(${x},${1230 + (1 - a) * 60}) scale(${s})`); op($(id), a); });
@@ -159,27 +146,25 @@ const V = {
         <g transform="translate(40,1900)">${palm('p6a', 1.0, ['#22331f', '#283b24'], ['#2a2219', '#2a2219'], '#2a2219')}</g>
         <g transform="translate(1050,1920)">${palm('p6b', 0.9, ['#22331f', '#283b24'], ['#2a2219', '#2a2219'], '#2a2219')}</g>`,
       anim(lt, L) {
-        cam(6, lerp(1.1, 1.0, smooth(lt / L)), 540, 1300);
+        cam(5, lerp(1.1, 1.0, smooth(lt / L)), 540, 1300);
         setT($('sun6'), `translate(0,${lt * 14})`);
         ['u6a', 'u6b'].forEach(u => document.querySelector(`#${u} .canopy`).setAttribute('transform', `scale(${lerp(0.6, 1, ramp(lt, 0, 2.4))},1)`));
         ['p6a', 'p6b'].forEach((id, j) => $(id).querySelectorAll('.frond').forEach(f => setT(f, `rotate(${+f.dataset.a + Math.sin(lt * 1.1 + j) * 2.5})`)));
       } },
   ],
   cues: [
-    { ru: 'В Медине есть сироты,<br>которым помогают пальмы' },
     { ar: 'أَنَا وَكَافِلُ الْيَتِيمِ فِي الْجَنَّةِ هَكَذَا', ru: `Пророк ${SAL} сказал: «Я и тот, кто опекает сироту, будем в Раю вот так», — и показал двумя пальцами`, src: 'аль-Бухари, 5304' },
     { ru: 'Пальма живёт десятки лет,<br>и её урожай идёт на помощь сиротам' },
     { ru: 'Вы не просто сажаете дерево —<br>вы годами участвуете в жизни сирот' },
     { ru: 'Напишите нам — мы посадим пальму<br>с вашим намерением и выдадим<br>сертификат о посадке' },
     { ru: 'Пусть ваша садака растёт.<br>Напишите «Пальма» в директ' },
   ],
-  outroLen: 3,
+  outroLen: 4.5,
   tag: { ar: '', ru: '' },
 };
 startVideo(V);
-// WhatsApp plate over the last scene (from its subtitle until the end card)
+// WhatsApp plate on the end card, under the logo
 { const base = window.render; window.render = tr => { base(tr);
-  const [cs] = window.CUE_REAL ? window.CUE_REAL[5] : [36, 0], end = window.TOTAL - 3;
-  const a = ramp(tr, cs + 0.6, cs + 1.2) * (1 - ramp(tr, end - 0.2, end + 0.4));
-  const el = $('wa'); el.style.opacity = a.toFixed(3); el.style.transform = `translateY(${(1 - ramp(tr, cs + 0.6, cs + 1.2)) * 18}px)`; }; }
+  const out = window.TOTAL - V.outroLen, a = ramp(tr, out + 1.0, out + 1.7);
+  const el = $('wa'); el.style.opacity = a.toFixed(3); el.style.transform = `translateY(${(1 - a) * 18}px)`; }; }
 </script></body></html>
