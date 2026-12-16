@@ -9,8 +9,9 @@ nl = len(glob.glob(os.path.join(d, 'voice', 't*.wav')))  # n lines (last on end 
 dur = [float(subprocess.check_output(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0',
        os.path.join(d, 'voice', f't{i}.wav')])) for i in range(1, nl + 1)]
 if nl == n - 1: dur.append(-9)  # silent end card keeps its design length
-lead = [0.6] + [0.45] * (n - 2) + [1.3]
-newdur = [round(max(4.8, lead[i] + dur[i] + 0.85), 2) for i in range(n - 1)] + [round(max(design[-1], lead[-1] + dur[-1] + 2.4), 2)]
+LEAD, TAIL = float(os.environ.get('LEAD', 0.45)), float(os.environ.get('TAIL', 0.85))
+lead = [0.6] + [LEAD] * (n - 2) + [1.3]
+newdur = [round(max(4.0, lead[i] + dur[i] + TAIL), 2) for i in range(n - 1)] + [round(max(design[-1], lead[-1] + dur[-1] + 2.4), 2)]
 R, Dd = [0.0], [0.0]
 for i in range(n): R.append(round(R[-1] + newdur[i], 2)); Dd.append(Dd[-1] + design[i])
 knots = [[R[i], Dd[i]] for i in range(n)] + [[R[n], Dd[n - 1] + newdur[-1]]]  # end card runs in real time

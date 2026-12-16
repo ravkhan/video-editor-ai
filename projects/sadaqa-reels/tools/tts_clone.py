@@ -2,7 +2,7 @@
 # Settings per CLAUDE.md: stability 0.6, similarity 1.0, style 0, speaker boost, speed 0.95. Key injected by the proxy.
 import base64, json, os, subprocess, sys, requests
 VOICE, MODEL = "sgwHGyYGkhvF8IVzPnUA", "eleven_multilingual_v2"
-SET = dict(stability=0.6, similarity_boost=1.0, style=0.0, use_speaker_boost=True, speed=0.95)
+SET = dict(stability=0.6, similarity_boost=1.0, style=0.0, use_speaker_boost=True, speed=float(os.environ.get("SPEED", 0.95)))
 d = os.path.join(sys.argv[1], "voice")
 lines = [l for l in open(os.path.join(d, "lines.txt"), encoding="utf-8").read().splitlines() if l.strip()]
 r = requests.post(f"https://api.elevenlabs.io/v1/text-to-speech/{VOICE}/with-timestamps", params=dict(output_format="mp3_44100_128"),
