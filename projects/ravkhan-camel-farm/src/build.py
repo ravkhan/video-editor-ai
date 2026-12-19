@@ -40,6 +40,17 @@ GRADE = ("eq=contrast=1.05:saturation=1.03:gamma=0.98,"
          "colorbalance=rm=0.025:bm=-0.03:rh=0.02:bh=-0.025,vignette=angle=PI/5.5")
 
 
+# title plate colours (bg top, bg bottom, border, outer ring, line 1, line 2)
+PALETTES = {
+    "green":  ("#125a43", "#0b3a2b", "#c9a24a", "rgba(201,162,74,.18)", "#f6efdf", "#e7cd8a"),
+    "camel":  ("#4a3524", "#2e2016", "#d6ae74", "rgba(214,174,116,.20)", "#f6ead8", "#e6c48f"),
+    "sand":   ("#efe3cc", "#dcc8a6", "#9c7a4e", "rgba(156,122,78,.22)", "#3b2a1b", "#7a5532"),
+    "sunset": ("#9a5638", "#6e3a25", "#f2c39a", "rgba(242,195,154,.22)", "#fff3e6", "#ffd9b5"),
+    "dusk":   ("#4a4150", "#2f2a35", "#e8b08a", "rgba(232,176,138,.22)", "#f7efe6", "#f0c3a3"),
+}
+PLATE = os.environ.get("PLATE", "green")
+
+
 def sh(cmd):
     subprocess.run(cmd, check=True)
 
@@ -52,34 +63,36 @@ def subtitle(text):
 </div>""")
 
 
-def title_top():
+def title_top(plate=None):
     a, b = TITLE_TOP
+    g1, g2, bd, ring, t1, t2 = PALETTES[plate or PLATE]
     # opaque, so it fully hides the original purple plate (y 398–639, x 116–965)
     return dict(w=W, h=300, html=f"""
 <div style="width:{W}px;height:300px;display:flex;justify-content:center;align-items:center">
- <div style="width:900px;height:276px;border-radius:30px;background:linear-gradient(180deg,#125a43,#0b3a2b);
-   border:3px solid #c9a24a;box-shadow:0 0 0 8px rgba(201,162,74,.18),0 10px 30px rgba(0,0,0,.45);
+ <div style="width:900px;height:276px;border-radius:30px;background:linear-gradient(180deg,{g1},{g2});
+   border:3px solid {bd};box-shadow:0 0 0 8px {ring},0 10px 30px rgba(0,0,0,.45);
    display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative">
-  <div style="position:absolute;top:-17px;left:50%;width:30px;height:30px;margin-left:-15px;background:#0f4a37;
-    border:3px solid #c9a24a;transform:rotate(45deg)"></div>
-  <div style="font-family:Lora;font-weight:600;color:var(--cream);font-size:66px;line-height:1.15">{a}</div>
+  <div style="position:absolute;top:-17px;left:50%;width:30px;height:30px;margin-left:-15px;background:{g1};
+    border:3px solid {bd};transform:rotate(45deg)"></div>
+  <div style="font-family:Lora;font-weight:600;color:{t1};font-size:66px;line-height:1.15">{a}</div>
   <div style="display:flex;align-items:center;gap:14px;margin:12px 0 10px">
-   <span style="width:120px;height:2px;background:linear-gradient(90deg,transparent,#c9a24a)"></span>
-   <span style="width:12px;height:12px;background:#c9a24a;transform:rotate(45deg)"></span>
-   <span style="width:120px;height:2px;background:linear-gradient(90deg,#c9a24a,transparent)"></span>
+   <span style="width:120px;height:2px;background:linear-gradient(90deg,transparent,{bd})"></span>
+   <span style="width:12px;height:12px;background:{bd};transform:rotate(45deg)"></span>
+   <span style="width:120px;height:2px;background:linear-gradient(90deg,{bd},transparent)"></span>
   </div>
-  <div style="font-family:Lora;font-weight:600;color:var(--gold2);font-size:60px;letter-spacing:3px;line-height:1.1">{b}</div>
+  <div style="font-family:Lora;font-weight:600;color:{t2};font-size:60px;letter-spacing:3px;line-height:1.1">{b}</div>
  </div></div>""")
 
 
-def title_bot():
+def title_bot(plate=None):
+    g1, g2, bd, ring, t1, t2 = PALETTES[plate or PLATE]
     # opaque, hides the original plate (y 1298–1455, x 118–963)
     return dict(w=W, h=200, html=f"""
 <div style="width:{W}px;height:200px;display:flex;justify-content:center;align-items:center">
- <div style="width:900px;height:184px;border-radius:26px;background:linear-gradient(180deg,#125a43,#0b3a2b);
-   border:3px solid #c9a24a;box-shadow:0 0 0 8px rgba(201,162,74,.18),0 10px 30px rgba(0,0,0,.45);
+ <div style="width:900px;height:184px;border-radius:26px;background:linear-gradient(180deg,{g1},{g2});
+   border:3px solid {bd};box-shadow:0 0 0 8px {ring},0 10px 30px rgba(0,0,0,.45);
    display:flex;align-items:center;justify-content:center">
-  <div style="font-family:Lora;font-style:italic;color:var(--gold2);font-size:64px">{TITLE_BOT}</div>
+  <div style="font-family:Lora;font-style:italic;color:{t2};font-size:64px">{TITLE_BOT}</div>
  </div></div>""")
 
 
