@@ -48,7 +48,7 @@ PALETTES = {
     "sunset": ("#9a5638", "#6e3a25", "#f2c39a", "rgba(242,195,154,.22)", "#fff3e6", "#ffd9b5"),
     "dusk":   ("#4a4150", "#2f2a35", "#e8b08a", "rgba(232,176,138,.22)", "#f7efe6", "#f0c3a3"),
 }
-PLATE = os.environ.get("PLATE", "green")
+PLATE = os.environ.get("PLATE", "cinema")
 
 
 def sh(cmd):
@@ -96,6 +96,28 @@ def title_bot(plate=None):
  </div></div>""")
 
 
+# "cinema" title style (approved 2026-12-19): dark blurred, desaturated full-width band + thin white lines
+BANDS = [(368, 300), (1277, 208)]          # (y, h) of the bands; they cover the purple plates in the source
+BAND_DARK, BAND_BLUR = 0.45, 30
+_LINE = '<div style="width:860px;height:1.5px;background:rgba(255,255,255,.9)"></div>'
+
+
+def title_top_cinema():
+    a, b = TITLE_TOP
+    return dict(w=W, h=300, html=f"""<div style="width:{W}px;height:300px;display:flex;flex-direction:column;align-items:center;justify-content:center">
+{_LINE}<div style="height:26px"></div>
+<div style="font-family:Lora;font-weight:400;color:#fff;font-size:56px;letter-spacing:10px;text-transform:uppercase">{a}</div>
+<div style="font-family:Lora;font-weight:400;color:rgba(255,255,255,.85);font-size:44px;letter-spacing:16px;text-transform:uppercase;margin-top:8px">{b}</div>
+<div style="height:26px"></div>{_LINE}</div>""")
+
+
+def title_bot_cinema():
+    return dict(w=W, h=208, html=f"""<div style="width:{W}px;height:208px;display:flex;flex-direction:column;align-items:center;justify-content:center">
+{_LINE}<div style="height:20px"></div>
+<div style="font-family:Lora;font-style:italic;color:#fff;font-size:60px">{TITLE_BOT}</div>
+<div style="height:20px"></div>{_LINE}</div>""")
+
+
 def main():
     os.makedirs(BUILD, exist_ok=True); os.makedirs(OUT, exist_ok=True)
     specs, ov = [], []
@@ -104,8 +126,12 @@ def main():
         p = f"{BUILD}/{name}.png"; specs.append(dict(name=p, **d)); return p
 
     # (png, start, end, x, y, fade_in, fade_out)
-    ov.append((png("title_top", title_top()), 0.0, TITLE_END, 0, 368, 0.0, 0.0))
-    ov.append((png("title_bot", title_bot()), 0.0, TITLE_END, 0, 1277, 0.0, 0.0))
+    if PLATE == "cinema":
+        ov.append((png("title_top", title_top_cinema()), 0.0, TITLE_END, 0, BANDS[0][0], 0.0, 0.0))
+        ov.append((png("title_bot", title_bot_cinema()), 0.0, TITLE_END, 0, BANDS[1][0], 0.0, 0.0))
+    else:
+        ov.append((png("title_top", title_top()), 0.0, TITLE_END, 0, 368, 0.0, 0.0))
+        ov.append((png("title_bot", title_bot()), 0.0, TITLE_END, 0, 1277, 0.0, 0.0))
     for i, (a, b, t) in enumerate(SUBS):
         ov.append((png(f"sub_{i}", subtitle(t)), a, b, 0, 170, 0.12, 0.12))
     json.dump(specs, open(f"{BUILD}/spec.json", "w"), ensure_ascii=False)
@@ -118,13 +144,21 @@ def main():
     ins = ["-i", SRC]
     fc = [f"[0:v]{GRADE},format=yuv420p[b0]"]
     last = "b0"
+    if PLATE == "cinema":
+        fc.append(f"[b0]split={len(BANDS) + 1}[bm]" + "".join(f"[bs{i}]" for i in range(len(BANDS))))
+        last = "bm"
+        for i, (y, h) in enumerate(BANDS):
+            fc.append(f"[bs{i}]crop={W}:{h}:0:{y},gblur=sigma={BAND_BLUR},hue=s=0,"
+                      f"colorchannelmixer=rr={BAND_DARK}:gg={BAND_DARK}:bb={BAND_DARK}[bd{i}]")
+            fc.append(f"[{last}][bd{i}]overlay=0:{y}:enable='lt(t,{TITLE_END})'[bb{i}]")
+            last = f"bb{i}"
     # small RAVKHAN_KSA mark, bottom right, whole video: the user's logo, white removed, white lines, 70%
     ins += ["-loop", "1", "-framerate", "30", "-i", f"{PROJ}/assets/{LOGO_FILE}"]
     from PIL import Image
     _w, _h = Image.open(f"{PROJ}/assets/{LOGO_FILE}").size
     lw = LOGO_W; lh = round(LOGO_W * _h / _w / 2) * 2
     fc.append(f"[1:v]scale={lw}:{lh}:flags=lanczos,format=rgba,colorchannelmixer=aa={LOGO_ALPHA}[lg]")
-    fc.append(f"[b0][lg]overlay=W-w-{LOGO_MARGIN}:H-h-{LOGO_MARGIN}:shortest=1:format=auto[b1]")
+    fc.append(f"[{last}][lg]overlay=W-w-{LOGO_MARGIN}:H-h-{LOGO_MARGIN}:shortest=1:format=auto[b1]")
     last = "b1"
     first_ov = 2
     for i, (p, a, b, x, y, fi, fo) in enumerate(ov):
