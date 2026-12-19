@@ -98,23 +98,26 @@ def title_bot(plate=None):
 
 # "cinema" title style (approved 2026-12-19): dark blurred, desaturated full-width band + thin white lines
 BANDS = [(368, 300), (1277, 208)]          # (y, h) of the bands; they cover the purple plates in the source
-BAND_DARK, BAND_BLUR = 0.45, 30
-_LINE = '<div style="width:860px;height:1.5px;background:rgba(255,255,255,.9)"></div>'
+# light version in the logo's colours (approved 2026-12-19, variant A): blurred grey video under 85% white,
+# black letters and lines
+BAND_WHITE, BAND_BLUR = 0.85, 30
+INK, INK2 = "#111", "#333"
+_LINE = f'<div style="width:860px;height:1.5px;background:{INK}"></div>'
 
 
 def title_top_cinema():
     a, b = TITLE_TOP
     return dict(w=W, h=300, html=f"""<div style="width:{W}px;height:300px;display:flex;flex-direction:column;align-items:center;justify-content:center">
 {_LINE}<div style="height:26px"></div>
-<div style="font-family:Lora;font-weight:400;color:#fff;font-size:56px;letter-spacing:10px;text-transform:uppercase">{a}</div>
-<div style="font-family:Lora;font-weight:400;color:rgba(255,255,255,.85);font-size:44px;letter-spacing:16px;text-transform:uppercase;margin-top:8px">{b}</div>
+<div style="font-family:Lora;font-weight:400;color:{INK};font-size:56px;letter-spacing:10px;text-transform:uppercase">{a}</div>
+<div style="font-family:Lora;font-weight:400;color:{INK2};font-size:44px;letter-spacing:16px;text-transform:uppercase;margin-top:8px">{b}</div>
 <div style="height:26px"></div>{_LINE}</div>""")
 
 
 def title_bot_cinema():
     return dict(w=W, h=208, html=f"""<div style="width:{W}px;height:208px;display:flex;flex-direction:column;align-items:center;justify-content:center">
 {_LINE}<div style="height:20px"></div>
-<div style="font-family:Lora;font-style:italic;color:#fff;font-size:60px">{TITLE_BOT}</div>
+<div style="font-family:Lora;font-style:italic;color:{INK};font-size:60px">{TITLE_BOT}</div>
 <div style="height:20px"></div>{_LINE}</div>""")
 
 
@@ -148,8 +151,9 @@ def main():
         fc.append(f"[b0]split={len(BANDS) + 1}[bm]" + "".join(f"[bs{i}]" for i in range(len(BANDS))))
         last = "bm"
         for i, (y, h) in enumerate(BANDS):
-            fc.append(f"[bs{i}]crop={W}:{h}:0:{y},gblur=sigma={BAND_BLUR},hue=s=0,"
-                      f"colorchannelmixer=rr={BAND_DARK}:gg={BAND_DARK}:bb={BAND_DARK}[bd{i}]")
+            fc.append(f"[bs{i}]crop={W}:{h}:0:{y},gblur=sigma={BAND_BLUR},hue=s=0,format=rgb24,"
+                      f"lutrgb=r='val*{1 - BAND_WHITE:.3f}+{254 * BAND_WHITE:.1f}':g='val*{1 - BAND_WHITE:.3f}+{254 * BAND_WHITE:.1f}':"
+                      f"b='val*{1 - BAND_WHITE:.3f}+{254 * BAND_WHITE:.1f}',format=yuv420p[bd{i}]")
             fc.append(f"[{last}][bd{i}]overlay=0:{y}:enable='lt(t,{TITLE_END})'[bb{i}]")
             last = f"bb{i}"
     # small RAVKHAN_KSA mark, bottom right, whole video: the user's logo, white removed, white lines, 70%
