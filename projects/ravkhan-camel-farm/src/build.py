@@ -1,0 +1,128 @@
+# -*- coding: utf-8 -*-
+"""Camel farm near Medina — reel for the personal page, full length, no cuts.
+
+usage: SRC=/path/to/source.mp4 python3 build.py   -> ../out/camel_farm.mp4
+
+Source: Google Drive 1vfvJyvGz4szORNXW4v6T0Z92RT6fuMgo (9416859A-….MP4, 1080x1920, 30 fps, 95.03 s).
+The speech is mostly Avar; on request, subtitles only where Russian is spoken.
+"""
+import json, os, subprocess
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+PROJ = os.path.dirname(HERE)
+BUILD = os.path.join(PROJ, "build")
+OUT = os.path.join(PROJ, "out")
+SRC = os.environ["SRC"]
+W, H = 1080, 1920
+
+# the user's own title plates (burnt into the source, 0–3.5 s) redone in the brand style, same text
+TITLE_END = 3.5
+TITLE_TOP = ("Гъвараниязул ферма", "Мадинаялда")
+TITLE_BOT = "РачIа Мадинаялда"
+
+# Russian speech only (times from ElevenLabs scribe word timestamps, padded)
+SUBS = [
+    (48.60, 50.20, "За пределами Медины"),
+    (54.75, 56.50, "Верблюжья ферма"),
+    (72.50, 73.90, "Да, покажи"),
+    (80.15, 81.70, "Чё скажешь?"),
+    (83.10, 84.85, "Как вкус? Нормально?"),
+    (84.90, 86.40, "Нравится?"),
+    (86.45, 87.70, "Залетает?"),
+    (87.75, 89.55, "Эспрессо лучше или молоко?"),
+    (89.60, 90.42, "Эспрессо лучше,"),
+    (90.42, 92.00, "но молоко полезнее"),
+]
+
+GRADE = ("eq=contrast=1.05:saturation=1.03:gamma=0.98,"
+         "colorbalance=rm=0.025:bm=-0.03:rh=0.02:bh=-0.025,vignette=angle=PI/5.5")
+
+
+def sh(cmd):
+    subprocess.run(cmd, check=True)
+
+
+def subtitle(text):
+    return dict(w=W, h=330, html=f"""
+<div style="width:{W}px;height:330px;display:flex;justify-content:center;align-items:center;padding:0 70px">
+ <div style="font-family:Lora;font-weight:600;color:#fffaf0;font-size:62px;line-height:1.22;text-align:center;
+   text-shadow:0 2px 3px rgba(0,0,0,.85),0 0 22px rgba(0,0,0,.65),0 0 46px rgba(0,0,0,.45)">{text}</div>
+</div>""")
+
+
+def title_top():
+    a, b = TITLE_TOP
+    # opaque, so it fully hides the original purple plate (y 398–639, x 116–965)
+    return dict(w=W, h=300, html=f"""
+<div style="width:{W}px;height:300px;display:flex;justify-content:center;align-items:center">
+ <div style="width:900px;height:276px;border-radius:30px;background:linear-gradient(180deg,#125a43,#0b3a2b);
+   border:3px solid #c9a24a;box-shadow:0 0 0 8px rgba(201,162,74,.18),0 10px 30px rgba(0,0,0,.45);
+   display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative">
+  <div style="position:absolute;top:-17px;left:50%;width:30px;height:30px;margin-left:-15px;background:#0f4a37;
+    border:3px solid #c9a24a;transform:rotate(45deg)"></div>
+  <div style="font-family:Lora;font-weight:600;color:var(--cream);font-size:66px;line-height:1.15">{a}</div>
+  <div style="display:flex;align-items:center;gap:14px;margin:12px 0 10px">
+   <span style="width:120px;height:2px;background:linear-gradient(90deg,transparent,#c9a24a)"></span>
+   <span style="width:12px;height:12px;background:#c9a24a;transform:rotate(45deg)"></span>
+   <span style="width:120px;height:2px;background:linear-gradient(90deg,#c9a24a,transparent)"></span>
+  </div>
+  <div style="font-family:Lora;font-weight:600;color:var(--gold2);font-size:60px;letter-spacing:3px;line-height:1.1">{b}</div>
+ </div></div>""")
+
+
+def title_bot():
+    # opaque, hides the original plate (y 1298–1455, x 118–963)
+    return dict(w=W, h=200, html=f"""
+<div style="width:{W}px;height:200px;display:flex;justify-content:center;align-items:center">
+ <div style="width:900px;height:184px;border-radius:26px;background:linear-gradient(180deg,#125a43,#0b3a2b);
+   border:3px solid #c9a24a;box-shadow:0 0 0 8px rgba(201,162,74,.18),0 10px 30px rgba(0,0,0,.45);
+   display:flex;align-items:center;justify-content:center">
+  <div style="font-family:Lora;font-style:italic;color:var(--gold2);font-size:64px">{TITLE_BOT}</div>
+ </div></div>""")
+
+
+def main():
+    os.makedirs(BUILD, exist_ok=True); os.makedirs(OUT, exist_ok=True)
+    specs, ov = [], []
+
+    def png(name, d):
+        p = f"{BUILD}/{name}.png"; specs.append(dict(name=p, **d)); return p
+
+    # (png, start, end, x, y, fade_in, fade_out)
+    ov.append((png("title_top", title_top()), 0.0, TITLE_END, 0, 368, 0.0, 0.0))
+    ov.append((png("title_bot", title_bot()), 0.0, TITLE_END, 0, 1277, 0.0, 0.0))
+    for i, (a, b, t) in enumerate(SUBS):
+        ov.append((png(f"sub_{i}", subtitle(t)), a, b, 0, 170, 0.12, 0.12))
+    json.dump(specs, open(f"{BUILD}/spec.json", "w"), ensure_ascii=False)
+    sh(["node", f"{HERE}/graphics.js", f"{BUILD}/spec.json"])
+
+    # loudness: the phone audio is quiet (-23.7 LUFS) with sharp peaks -> gentle compression + limiter, ~-14 LUFS
+    ln = ("acompressor=threshold=0.1:ratio=3:attack=10:release=200:makeup=2,volume=8dB,"
+          "alimiter=limit=0.84:attack=3:release=80:level=false")
+
+    ins = ["-i", SRC]
+    fc = [f"[0:v]{GRADE},format=yuv420p[b0]"]
+    last = "b0"
+    for i, (p, a, b, x, y, fi, fo) in enumerate(ov):
+        ins += ["-loop", "1", "-framerate", "30", "-t", f"{b - a:.3f}", "-i", p]
+        f = "format=rgba"
+        if fi:
+            f += f",fade=t=in:st=0:d={fi}:alpha=1"
+        if fo:
+            f += f",fade=t=out:st={b - a - fo:.3f}:d={fo}:alpha=1"
+        fc.append(f"[{i + 1}:v]{f},setpts=PTS-STARTPTS+{a:.3f}/TB[o{i}]")
+        fc.append(f"[{last}][o{i}]overlay={x}:{y}:eof_action=pass:format=auto[m{i}]")
+        last = f"m{i}"
+    fc.append(f"[{last}]format=yuv420p[vout]")
+    fc.append(f"[0:a]{ln},aresample=48000[aout]")
+    open(f"{BUILD}/filter.txt", "w").write(";\n".join(fc))
+    out = f"{OUT}/camel_farm.mp4"
+    sh(["ffmpeg", "-v", "error", "-y", *ins, "-filter_complex_script", f"{BUILD}/filter.txt",
+        "-map", "[vout]", "-map", "[aout]", "-c:v", "libx264", "-preset", "slow", "-crf", "17",
+        "-profile:v", "high", "-pix_fmt", "yuv420p", "-r", "30", "-c:a", "aac", "-b:a", "256k",
+        "-movflags", "+faststart", "-shortest", out])
+    print("->", out)
+
+
+if __name__ == "__main__":
+    main()
