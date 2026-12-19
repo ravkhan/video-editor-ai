@@ -34,7 +34,7 @@ SUBS = [
     (90.42, 92.00, "но молоко полезнее"),
 ]
 
-LOGO_W, LOGO_ALPHA, LOGO_MARGIN = 150, 0.75, 44
+LOGO_FILE, LOGO_W, LOGO_ALPHA, LOGO_MARGIN = "logo_ravkhan_ksa_white.png", 150, 0.70, 44
 
 GRADE = ("eq=contrast=1.05:saturation=1.03:gamma=0.98,"
          "colorbalance=rm=0.025:bm=-0.03:rh=0.02:bh=-0.025,vignette=angle=PI/5.5")
@@ -105,9 +105,11 @@ def main():
     ins = ["-i", SRC]
     fc = [f"[0:v]{GRADE},format=yuv420p[b0]"]
     last = "b0"
-    # small RAVKHAN mark, bottom right, whole video: the user's logo, white removed, gold, semi-transparent
-    ins += ["-loop", "1", "-framerate", "30", "-i", f"{PROJ}/assets/logo_ravkhan_gold.png"]
-    lw = LOGO_W; lh = round(LOGO_W * 582 / 710 / 2) * 2
+    # small RAVKHAN_KSA mark, bottom right, whole video: the user's logo, white removed, white lines, 70%
+    ins += ["-loop", "1", "-framerate", "30", "-i", f"{PROJ}/assets/{LOGO_FILE}"]
+    from PIL import Image
+    _w, _h = Image.open(f"{PROJ}/assets/{LOGO_FILE}").size
+    lw = LOGO_W; lh = round(LOGO_W * _h / _w / 2) * 2
     fc.append(f"[1:v]scale={lw}:{lh}:flags=lanczos,format=rgba,colorchannelmixer=aa={LOGO_ALPHA}[lg]")
     fc.append(f"[b0][lg]overlay=W-w-{LOGO_MARGIN}:H-h-{LOGO_MARGIN}:shortest=1:format=auto[b1]")
     last = "b1"
@@ -125,7 +127,7 @@ def main():
     fc.append(f"[{last}]format=yuv420p[vout]")
     fc.append(f"[0:a]{ln},aresample=48000[aout]")
     open(f"{BUILD}/filter.txt", "w").write(";\n".join(fc))
-    out = f"{OUT}/camel_farm.mp4"
+    out = f"{OUT}/" + os.environ.get("OUT_NAME", "camel_farm.mp4")
     sh(["ffmpeg", "-v", "error", "-y", *ins, "-filter_complex_script", f"{BUILD}/filter.txt",
         "-map", "[vout]", "-map", "[aout]", "-c:v", "libx264", "-preset", "slow", "-crf", "17",
         "-profile:v", "high", "-pix_fmt", "yuv420p", "-r", "30", "-c:a", "aac", "-b:a", "256k",
