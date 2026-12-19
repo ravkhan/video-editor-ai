@@ -34,6 +34,8 @@ SUBS = [
     (90.42, 92.00, "но молоко полезнее"),
 ]
 
+LOGO_W, LOGO_ALPHA, LOGO_MARGIN = 150, 0.75, 44
+
 GRADE = ("eq=contrast=1.05:saturation=1.03:gamma=0.98,"
          "colorbalance=rm=0.025:bm=-0.03:rh=0.02:bh=-0.025,vignette=angle=PI/5.5")
 
@@ -103,6 +105,13 @@ def main():
     ins = ["-i", SRC]
     fc = [f"[0:v]{GRADE},format=yuv420p[b0]"]
     last = "b0"
+    # small RAVKHAN mark, bottom right, whole video: the user's logo, white removed, gold, semi-transparent
+    ins += ["-loop", "1", "-framerate", "30", "-i", f"{PROJ}/assets/logo_ravkhan_gold.png"]
+    lw = LOGO_W; lh = round(LOGO_W * 582 / 710 / 2) * 2
+    fc.append(f"[1:v]scale={lw}:{lh}:flags=lanczos,format=rgba,colorchannelmixer=aa={LOGO_ALPHA}[lg]")
+    fc.append(f"[b0][lg]overlay=W-w-{LOGO_MARGIN}:H-h-{LOGO_MARGIN}:shortest=1:format=auto[b1]")
+    last = "b1"
+    first_ov = 2
     for i, (p, a, b, x, y, fi, fo) in enumerate(ov):
         ins += ["-loop", "1", "-framerate", "30", "-t", f"{b - a:.3f}", "-i", p]
         f = "format=rgba"
@@ -110,7 +119,7 @@ def main():
             f += f",fade=t=in:st=0:d={fi}:alpha=1"
         if fo:
             f += f",fade=t=out:st={b - a - fo:.3f}:d={fo}:alpha=1"
-        fc.append(f"[{i + 1}:v]{f},setpts=PTS-STARTPTS+{a:.3f}/TB[o{i}]")
+        fc.append(f"[{i + first_ov}:v]{f},setpts=PTS-STARTPTS+{a:.3f}/TB[o{i}]")
         fc.append(f"[{last}][o{i}]overlay={x}:{y}:eof_action=pass:format=auto[m{i}]")
         last = f"m{i}"
     fc.append(f"[{last}]format=yuv420p[vout]")
