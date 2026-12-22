@@ -132,7 +132,7 @@ def main():
     if PLATE == "cinema":
         ov.append((png("title_top", title_top_cinema()), 0.0, TITLE_END, 0, BANDS[0][0], 0.0, 0.0))
         ov.append((png("title_bot", title_bot_cinema()), 0.0, TITLE_END, 0, BANDS[1][0], 0.0, 0.0))
-    else:
+    elif PLATE != "none":   # "none": no title, the caller covers the burnt-in plates itself
         ov.append((png("title_top", title_top()), 0.0, TITLE_END, 0, 368, 0.0, 0.0))
         ov.append((png("title_bot", title_bot()), 0.0, TITLE_END, 0, 1277, 0.0, 0.0))
     for i, (a, b, t) in enumerate(SUBS):

@@ -31,7 +31,7 @@ for i, (a, b) in enumerate(PARTS):
     fc.append(f"[0:a]atrim={a}:{b},asetpts=PTS-STARTPTS,afade=t=in:d=0.08,afade=t=out:st={d - 0.12:.2f}:d=0.12[a{i}]")
 fc.append("".join(f"[v{i}][a{i}]" for i in range(len(PARTS))) + f"concat=n={len(PARTS)}:v=1:a=1[v][a]")
 fc.append(f"[1:v]format=rgba,fade=t=out:st={TITLE_END - 0.25}:d=0.25:alpha=1[t]")
-fc.append("[v][t]overlay=0:230:eof_action=pass:format=auto[vt]")
+fc.append("[v][t]overlay=0:480:eof_action=pass:format=auto[vt]")
 fc.append("[vt][2:v]overlay=W-w-44:H-h-44:format=auto,format=yuv420p[vout]")
 subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", f"{PROJ}/out/camel_farm_nologo.mp4",
                 "-loop", "1", "-framerate", "30", "-t", str(TITLE_END), "-i", f"{BUILD}/mv_0.png",
