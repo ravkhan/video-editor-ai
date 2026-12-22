@@ -14,7 +14,7 @@ HOLD = 2.5
 # source seconds, title overlays (png, y), title length, fade it out, end sign
 PARTS = {
     1: ((0.0, 43.4), [("t1", 368), ("b1", 1277)], 3.55, False, "e1"),   # title hides the burnt-in plates
-    2: ((44.0, 78.6), [("t2", 230)], 3.5, True, "e2"),
+    2: ((44.0, 78.6), [("t2", 480)], 3.5, True, "e2"),
 }
 
 for n, ((a, b), titles, tlen, fade, end) in PARTS.items():
