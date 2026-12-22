@@ -40,7 +40,7 @@ pages = {
     "t1": (300, page(300, box("ВЕРБЛЮЖЬЯ ФЕРМА", 74, Y, K, 920, 150) + box("ПОД МЕДИНОЙ", 70, Wh, K, 920, 128))),
     "b1": (200, page(200, box("РАЧIА МАДИНАЯЛДА", 66, Y, K, 920, 184))),
     "t2": (640, page(640, box("СВЕЖЕЕ", 112, Y, K) + box("ВЕРБЛЮЖЬЕ", 100, Wh, K) + box("МОЛОКО", 124, Y, K))),
-    "e1": (760, sign(box("ЧТО ДАЛЬШЕ?", 96, Wh, K), box("ЧАСТЬ 2", 130, Y, K), "уже в профиле")),
+    "e1": (760, page(760, box("ПОДПИСЫВАЙСЯ", 80, Y, K, extra="border-radius:70px;padding:22px 50px 30px") + box("@ravkhan_ksa", 44, K, Y, extra="margin-top:18px"))),
     "e2": (760, sign(box("ЭСПРЕССО", 100, Wh, K), box("ИЛИ МОЛОКО?", 96, Y, K), "смотри в следующем ролике")),
 }
 json.dump([dict(name=f"{BUILD}/pp_{k}.png", w=1080, h=h, html=html) for k, (h, html) in pages.items()],
