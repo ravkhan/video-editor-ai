@@ -43,7 +43,7 @@ V = [
 ]
 
 frame = f"{BUILD}/milk_frame.png"
-subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", "8.4", "-i", f"{PROJ}/out/milk_reel.mp4",
+subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", "79.6", "-i", f"{PROJ}/out/camel_farm_final.mp4",
                 "-frames:v", "1", frame], check=True)
 import json
 spec = [dict(name=f"{BUILD}/mv_{i}.png", w=1080, h=640,

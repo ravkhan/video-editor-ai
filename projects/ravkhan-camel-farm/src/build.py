@@ -161,7 +161,7 @@ def main():
     from PIL import Image
     _w, _h = Image.open(f"{PROJ}/assets/{LOGO_FILE}").size
     lw = LOGO_W; lh = round(LOGO_W * _h / _w / 2) * 2
-    fc.append(f"[1:v]scale={lw}:{lh}:flags=lanczos,format=rgba,colorchannelmixer=aa={LOGO_ALPHA}[lg]")
+    fc.append(f"[1:v]scale={lw}:{lh}:flags=lanczos,format=rgba,colorchannelmixer=aa={os.environ.get('LOGO_ALPHA', LOGO_ALPHA)}[lg]")
     fc.append(f"[{last}][lg]overlay=W-w-{LOGO_MARGIN}:H-h-{LOGO_MARGIN}:shortest=1:format=auto[b1]")
     last = "b1"
     first_ov = 2
