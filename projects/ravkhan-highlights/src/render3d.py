@@ -135,7 +135,8 @@ def mekka():
     def cloth(path, w, seed):  # colour + mask of gold embroidery; real words only
         px = 170; I = Image.new("L", (int(w * px), int(Ht * px)), 0); J = Image.new("L", I.size, 0); d, j = ImageDraw.Draw(I), ImageDraw.Draw(J); top = 3.0; bh = .95
         d.rectangle((0, top * px, I.width, (top + bh) * px), outline=255, width=16); d.rectangle((0, (top + .1) * px, I.width, (top + bh - .1) * px), outline=200, width=5)
-        ft = ImageFont.truetype(F, int(.62 * px)); n = 3; cw = I.width / n
+        n = 3; cw = I.width / n; fs = int(.62 * px); ft = ImageFont.truetype(F, fs)
+        while d.textlength(phrase, font=ft, direction="rtl", language="ar") > cw - 110: fs -= 2; ft = ImageFont.truetype(F, fs)  # the whole phrase must fit its panel
         for i in range(n):
             x0, x1 = i * cw + 14, (i + 1) * cw - 14; d.rounded_rectangle((x0, (top + .15) * px, x1, (top + bh - .15) * px), 50, outline=255, width=7); d.text(((x0 + x1) / 2, (top + bh / 2) * px), phrase, font=ft, fill=255, anchor="mm", direction="rtl", language="ar")
         f2 = ImageFont.truetype(F, int(.42 * px))
@@ -160,7 +161,7 @@ def mekka():
         o = mesh(v, [(j * (nu + 1) + i, j * (nu + 1) + i + 1, (j + 1) * (nu + 1) + i + 1, (j + 1) * (nu + 1) + i) for j in range(nv) for i in range(nu)], m, True); L = o.data.uv_layers.new()
         for q in o.data.loops: L.data[q.index].uv = uv[q.vertex_index]
     # corner of the Black Stone at the origin: door wall runs to the right (+x), the other wall to the back-left (+y)
-    wall((0, 0), (W, 0), kis("r", W), (0, -1)); wall((0, D), (0, 0), kis("l", D), (-1, 0)); blk = mat("roof", (.05, .05, .05), .8); box(.02, W - .02, .02, D - .02, .3, Ht - .05, blk); wm = mat("wm", (.86, .83, .78), .25, noise=(1.2, (.72, .68, .62)))
+    wall((0, 0), (W, 0), kis("r", W), (0, -1)); wall((0, D), (0, 0), kis("l", D), (-1, 0)); blk = mat("roof", (.05, .05, .05), .8); box(.2, W - .2, .2, D - .2, .3, Ht - .05, blk); wm = mat("wm", (.86, .83, .78), .25, noise=(1.2, (.72, .68, .62)))
     box(-.12, W + .12, -.12, .12, Ht - .1, Ht + .12, blk, .04); box(-.12, .12, -.12, D + .1, Ht - .1, Ht + .12, blk, .04); box(-.45, W + .45, -.45, D + .45, 0, .32, wm, .06); box(-.25, W + .25, -.25, D + .25, .3, .6, wm, .1)
     G = gold(); box(2.0, 4.1, -.22, 0, 2.1, 5.35, G, .05); box(2.2, 3.03, -.3, 0, 2.3, 5.1, G, .04); box(3.07, 3.9, -.3, 0, 2.3, 5.1, G, .04)
     for x in (2.61, 3.49):
